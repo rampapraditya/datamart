@@ -1,0 +1,140 @@
+-- =========================================================================
+-- CONFIGURATION SYSTEM
+-- =========================================================================
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+
+-- =========================================================================
+-- KELOMPOK 1: TABEL MASTER (DATA REFERENSI UTAMA)
+-- =========================================================================
+
+-- [TABEL MASTER 1] Menampung data Program Studi (fokus: S1 Sistem Informasi)
+CREATE TABLE program_studi (
+    id_program_studi UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    kode_prodi VARCHAR(10) UNIQUE NOT NULL,      
+    nama_prodi VARCHAR(100) NOT NULL,            
+    fakultas VARCHAR(100) NOT NULL,               
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- [TABEL MASTER 2] Menampung data seluruh Dosen
+CREATE TABLE dosen (
+    id_dosen UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nidn VARCHAR(20) UNIQUE NOT NULL,            
+    nama_dosen VARCHAR(150) NOT NULL,            
+    gelar VARCHAR(50) NOT NULL,                  
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- [TABEL MASTER 3] Menampung data dasar Mahasiswa
+CREATE TABLE mahasiswa (
+    id_mahasiswa UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nim VARCHAR(20) UNIQUE NOT NULL,             
+    nama_mahasiswa VARCHAR(150) NOT NULL,        
+    id_program_studi UUID NOT NULL,              
+    angkatan INT NOT NULL,                      
+    email VARCHAR(100) UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    CONSTRAINT fk_mahasiswa_prodi FOREIGN KEY (id_program_studi) REFERENCES program_studi(id_program_studi) ON DELETE RESTRICT
+);
+
+
+-- =========================================================================
+-- KELOMPOK 2: TABEL TRANSAKSI UTAMA & STRUKTUR UPLOAD DOKUMEN PROJECT
+-- =========================================================================
+
+-- [TABEL TRANSAKSI 1] Menampung data inti Kerja Praktik (KP) & Tugas Akhir (TA)
+CREATE TABLE penelitian_ta_kp (
+    id_penelitian_ta_kp UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_mahasiswa UUID NOT NULL,                  
+    jenis_kegiatan VARCHAR(10) NOT NULL,          
+    judul_tugas_akhir TEXT NOT NULL,             
+    abstrak TEXT,                                
+    tahun_akademik INT NOT NULL,                 
+    semester VARCHAR(10) NOT NULL,              
+    status_penelitian VARCHAR(50) NOT NULL,      
+    id_dosen_pembahas UUID,                      
+    
+    -- Link eksternal yang biasa dipakai anak Sistem Informasi
+    url_github_repository VARCHAR(255),          -- Untuk link source code tim pengembang
+    url_figma_prototype VARCHAR(255),            -- Untuk link desain UI/UX aplikasi
+    url_penerapan_sistem VARCHAR(255),           -- URL jika aplikasi sudah di-deploy/online (Live Demo)
+    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_ta_mahasiswa FOREIGN KEY (id_mahasiswa) REFERENCES mahasiswa(id_mahasiswa) ON DELETE CASCADE,
+    CONSTRAINT fk_ta_pembahas FOREIGN KEY (id_dosen_pembahas) REFERENCES dosen(id_dosen) ON DELETE SET NULL
+);
+
+-- [TABEL TRANSAKSI 1B] Menampung dosen pembimbing (Jumlahnya fleksibel)
+CREATE TABLE pembimbing_ta_kp (
+    id_pembimbing_ta_kp UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_penelitian_ta_kp UUID NOT NULL,           
+    id_dosen UUID NOT NULL,                      
+    urutan_pembimbing INT NOT NULL DEFAULT 1,    
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_pembimbing_penelitian FOREIGN KEY (id_penelitian_ta_kp) REFERENCES penelitian_ta_kp(id_penelitian_ta_kp) ON DELETE CASCADE,
+    CONSTRAINT fk_pembimbing_dosen FOREIGN KEY (id_dosen) REFERENCES dosen(id_dosen) ON DELETE RESTRICT
+);
+
+-- [TABEL TRANSAKSI 1C] KHUSUS UPLOAD MULTIPLE DOKUMEN PROJECT / BERKAS DIGITAL
+-- Tabel ini menampung file fisik yang diunggah ke storage Laravel (ZIP Code, PDF Dokumen Sistem, dll)
+CREATE TABLE berkas_penelitian_ta_kp (
+    id_berkas_penelitian_ta_kp UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_penelitian_ta_kp UUID NOT NULL,           -- Terhubung ke project penelitian mana
+    nama_file VARCHAR(255) NOT NULL,             -- Nama asli berkas (contoh: 'source_code_laravel.zip')
+    file_path VARCHAR(255) NOT NULL,             -- Lokasi penyimpanan di storage/app/public/project
+    tipe_berkas VARCHAR(50) NOT NULL,            -- Kategori berkas: 'Source Code', 'Dokumen SRS', 'Laporan Akhir PDF', 'Dataset'
+    ukuran_file INT NOT NULL,                    -- Ukuran file dalam satuan Bytes
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_berkas_penelitian FOREIGN KEY (id_penelitian_ta_kp) REFERENCES penelitian_ta_kp(id_penelitian_ta_kp) ON DELETE CASCADE
+);
+
+
+-- =========================================================================
+-- KELOMPOK 3: TRANSAKSI LAIN (PUBLIKASI & HIBAH KEMAHASISWAAN)
+-- =========================================================================
+
+-- [TABEL TRANSAKSI 2] Menampung data Publikasi Ilmiah
+CREATE TABLE publikasi_ilmiah (
+    id_publikasi_ilmiah UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_dosen_utama UUID NOT NULL,                
+    id_mahasiswa_kolaborator UUID NOT NULL,      
+    judul_artikel TEXT NOT NULL,                 
+    nama_jurnal_seminar VARCHAR(255) NOT NULL,    
+    tingkat_publikasi VARCHAR(50),               
+    tahun_publikasi INT NOT NULL,                
+    url_publikasi VARCHAR(255),                  
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_pub_dosen FOREIGN KEY (id_dosen_utama) REFERENCES dosen(id_dosen) ON DELETE RESTRICT,
+    CONSTRAINT fk_pub_mahasiswa FOREIGN KEY (id_mahasiswa_kolaborator) REFERENCES mahasiswa(id_mahasiswa) ON DELETE CASCADE
+);
+
+-- [TABEL TRANSAKSI 3] Menampung data Kegiatan Hibah Kemahasiswaan
+CREATE TABLE kegiatan_hibah_mahasiswa (
+    id_kegiatan_hibah_mahasiswa UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_mahasiswa_ketua UUID NOT NULL,            
+    jenis_program VARCHAR(50) NOT NULL,          
+    judul_proposal TEXT NOT NULL,                
+    dana_disetujui NUMERIC(15,2) DEFAULT 0.00,   
+    sumber_dana VARCHAR(100) DEFAULT 'Kementerian', 
+    tahun_kegiatan INT NOT NULL,                 
+    id_dosen_pendamping UUID NOT NULL,           
+    status_lolos VARCHAR(50) DEFAULT 'Lolos',    
+    url_berkas_hibah VARCHAR(255),               -- Menyimpan file proposal/laporan kemajuan hibah
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_hibah_mahasiswa FOREIGN KEY (id_mahasiswa_ketua) REFERENCES mahasiswa(id_mahasiswa) ON DELETE CASCADE,
+    CONSTRAINT fk_hibah_dosen FOREIGN KEY (id_dosen_pendamping) REFERENCES dosen(id_dosen) ON DELETE RESTRICT
+);

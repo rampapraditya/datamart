@@ -12,6 +12,12 @@ Saat menjalankan perintah instalasi standar `composer create-project laravel/lar
 ```text
 error: invalid path 'tests/fixtures/env/nul.env'
 ```
+
+## Cara Mengatasi MissingAppKeyException
+```text
+php artisan key:generate
+```
+
 **Penyebab:** Windows melarang penggunaan kata `nul` sebagai nama file atau folder (*reserved keyword*). Hal ini menyebabkan kegagalan pembuatan folder `vendor` dan file autoloader PHP.
 
 ## Solusi Instalasi (Clean Install)

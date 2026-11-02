@@ -1,14 +1,54 @@
 -- =========================================================================
--- CONFIGURATION SYSTEM
+-- SYSTEM CONFIGURATION
 -- =========================================================================
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
+-- Bersihkan tabel lama jika ada (Urutan dari yang memiliki FK terlebih dahulu agar tidak error)
+DROP TABLE IF EXISTS log_integrasi_etl CASCADE;
+DROP TABLE IF EXISTS kegiatan_hibah_mahasiswa CASCADE;
+DROP TABLE IF EXISTS publikasi_ilmiah CASCADE;
+DROP TABLE IF EXISTS hak_cipta_haki CASCADE;
+DROP TABLE IF EXISTS pengujian_sistem_project CASCADE;
+DROP TABLE IF EXISTS arsitektur_sistem_project CASCADE;
+DROP TABLE IF EXISTS berkas_penelitian_ta_kp CASCADE;
+DROP TABLE IF EXISTS pembimbing_ta_kp CASCADE;
+DROP TABLE IF EXISTS penelitian_ta_kp CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS mahasiswa CASCADE;
+DROP TABLE IF EXISTS dosen CASCADE;
+DROP TABLE IF EXISTS program_studi CASCADE;
+DROP TABLE IF EXISTS identitas CASCADE;
+DROP TABLE IF EXISTS akses CASCADE;
 
 -- =========================================================================
--- KELOMPOK 1: TABEL MASTER (DATA REFERENSI UTAMA)
+-- KELOMPOK 1: TABEL AUTENTIKASI & CONFIG APLIKASI
 -- =========================================================================
 
--- [TABEL MASTER 1] Menampung data Program Studi (fokus: S1 Sistem Informasi)
+-- [TABEL 1] Menampung data hak akses pengguna
+CREATE TABLE akses (
+    idakses UUID PRIMARY KEY,
+    namaakses VARCHAR(80) NOT NULL,
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- [TABEL 2] Menampung konfigurasi identitas instansi / aplikasi
+CREATE TABLE identitas (
+    kode UUID PRIMARY KEY,
+    namaapp VARCHAR(55) DEFAULT NULL,
+    organisasi VARCHAR(150) DEFAULT NULL,
+    alamat VARCHAR(255) DEFAULT NULL,
+    kdpos VARCHAR(7) DEFAULT NULL,
+    tlp VARCHAR(15) DEFAULT NULL,
+    email VARCHAR(150) DEFAULT NULL,
+    logo TEXT DEFAULT NULL
+);
+
+-- =========================================================================
+-- KELOMPOK 2: TABEL MASTER (DATA REFERENSI AKADEMIK)
+-- =========================================================================
+
+-- [TABEL 3] Menampung data Program Studi di Universitas Dinamika
 CREATE TABLE program_studi (
     id_program_studi UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     kode_prodi VARCHAR(10) UNIQUE NOT NULL,      
@@ -18,18 +58,19 @@ CREATE TABLE program_studi (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- [TABEL MASTER 2] Menampung data seluruh Dosen
+-- [TABEL 4] Menampung data seluruh Dosen
 CREATE TABLE dosen (
     id_dosen UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     nidn VARCHAR(20) UNIQUE NOT NULL,            
     nama_dosen VARCHAR(150) NOT NULL,            
     gelar VARCHAR(50) NOT NULL,                  
     email VARCHAR(100) UNIQUE NOT NULL,
+    keahlian_utama VARCHAR(100),                 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- [TABEL MASTER 3] Menampung data dasar Mahasiswa
+-- [TABEL 5] Menampung data induk Mahasiswa
 CREATE TABLE mahasiswa (
     id_mahasiswa UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     nim VARCHAR(20) UNIQUE NOT NULL,             
@@ -37,34 +78,52 @@ CREATE TABLE mahasiswa (
     id_program_studi UUID NOT NULL,              
     angkatan INT NOT NULL,                      
     email VARCHAR(100) UNIQUE NOT NULL,
+    no_telepon VARCHAR(15),
+    status_akademik VARCHAR(20) DEFAULT 'Aktif', 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     
     CONSTRAINT fk_mahasiswa_prodi FOREIGN KEY (id_program_studi) REFERENCES program_studi(id_program_studi) ON DELETE RESTRICT
 );
 
+-- [TABEL 6] Menampung data pengguna sistem terikat hak akses
+CREATE TABLE users (
+    idusers UUID PRIMARY KEY,
+    username VARCHAR(50) NOT NULL,
+    pass VARCHAR(255) NOT NULL, 
+    nama VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL, 
+    foto VARCHAR(250) DEFAULT NULL,
+    idakses UUID NOT NULL,
+    id_pt UUID NOT NULL, 
+    suspend REAL NOT NULL DEFAULT 0.0, 
+    created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    
+    CONSTRAINT fk_users_akses FOREIGN KEY (idakses) REFERENCES akses(idakses) ON DELETE RESTRICT
+);
+
+CREATE INDEX idx_users_idakses ON users(idakses);
 
 -- =========================================================================
--- KELOMPOK 2: TABEL TRANSAKSI UTAMA & STRUKTUR UPLOAD DOKUMEN PROJECT
+-- KELOMPOK 3: TABEL TRANSAKSI UTAMA (DATA MART PENELITIAN & DOKUMEN SI)
 -- =========================================================================
 
--- [TABEL TRANSAKSI 1] Menampung data inti Kerja Praktik (KP) & Tugas Akhir (TA)
+-- [TABEL 7] Menampung core pengerjaan TA dan KP mahasiswa
 CREATE TABLE penelitian_ta_kp (
     id_penelitian_ta_kp UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     id_mahasiswa UUID NOT NULL,                  
     jenis_kegiatan VARCHAR(10) NOT NULL,          
     judul_tugas_akhir TEXT NOT NULL,             
     abstrak TEXT,                                
+    kata_kunci VARCHAR(255),
     tahun_akademik INT NOT NULL,                 
     semester VARCHAR(10) NOT NULL,              
     status_penelitian VARCHAR(50) NOT NULL,      
     id_dosen_pembahas UUID,                      
-    
-    -- Link eksternal yang biasa dipakai anak Sistem Informasi
-    url_github_repository VARCHAR(255),          -- Untuk link source code tim pengembang
-    url_figma_prototype VARCHAR(255),            -- Untuk link desain UI/UX aplikasi
-    url_penerapan_sistem VARCHAR(255),           -- URL jika aplikasi sudah di-deploy/online (Live Demo)
-    
+    url_github_repository VARCHAR(255),          
+    url_figma_prototype VARCHAR(255),            
+    url_live_demo VARCHAR(255),                  
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -72,7 +131,7 @@ CREATE TABLE penelitian_ta_kp (
     CONSTRAINT fk_ta_pembahas FOREIGN KEY (id_dosen_pembahas) REFERENCES dosen(id_dosen) ON DELETE SET NULL
 );
 
--- [TABEL TRANSAKSI 1B] Menampung dosen pembimbing (Jumlahnya fleksibel)
+-- [TABEL 8] Menampung daftar pembimbing dinamis tanpa many-to-many
 CREATE TABLE pembimbing_ta_kp (
     id_pembimbing_ta_kp UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     id_penelitian_ta_kp UUID NOT NULL,           
@@ -84,26 +143,65 @@ CREATE TABLE pembimbing_ta_kp (
     CONSTRAINT fk_pembimbing_dosen FOREIGN KEY (id_dosen) REFERENCES dosen(id_dosen) ON DELETE RESTRICT
 );
 
--- [TABEL TRANSAKSI 1C] KHUSUS UPLOAD MULTIPLE DOKUMEN PROJECT / BERKAS DIGITAL
--- Tabel ini menampung file fisik yang diunggah ke storage Laravel (ZIP Code, PDF Dokumen Sistem, dll)
+-- [TABEL 9] Menampung berkas fisik berkas aplikasi/source code di storage Laravel
 CREATE TABLE berkas_penelitian_ta_kp (
     id_berkas_penelitian_ta_kp UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    id_penelitian_ta_kp UUID NOT NULL,           -- Terhubung ke project penelitian mana
-    nama_file VARCHAR(255) NOT NULL,             -- Nama asli berkas (contoh: 'source_code_laravel.zip')
-    file_path VARCHAR(255) NOT NULL,             -- Lokasi penyimpanan di storage/app/public/project
-    tipe_berkas VARCHAR(50) NOT NULL,            -- Kategori berkas: 'Source Code', 'Dokumen SRS', 'Laporan Akhir PDF', 'Dataset'
-    ukuran_file INT NOT NULL,                    -- Ukuran file dalam satuan Bytes
+    id_penelitian_ta_kp UUID NOT NULL,           
+    nama_file VARCHAR(255) NOT NULL,             
+    file_path VARCHAR(255) NOT NULL,             
+    tipe_berkas VARCHAR(50) NOT NULL,            
+    ukuran_file INT NOT NULL,                    
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_berkas_penelitian FOREIGN KEY (id_penelitian_ta_kp) REFERENCES penelitian_ta_kp(id_penelitian_ta_kp) ON DELETE CASCADE
 );
 
+-- [TABEL 10] Menyimpan detail pengerjaan SDLC dan teknologi perangkat lunak
+CREATE TABLE arsitektur_sistem_project (
+    id_arsitektur_sistem_project UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_penelitian_ta_kp UUID NOT NULL,
+    metodologi_pengembangan VARCHAR(100),       
+    framework_backend VARCHAR(50),              
+    framework_frontend VARCHAR(50),             
+    jenis_database VARCHAR(50),                  
+    arsitektur_perangkat VARCHAR(50),            
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_arsitektur_penelitian FOREIGN KEY (id_penelitian_ta_kp) REFERENCES penelitian_ta_kp(id_penelitian_ta_kp) ON DELETE CASCADE
+);
+
+-- [TABEL 11] Rekapitulasi kelayakan pengujian sistem
+CREATE TABLE pengujian_sistem_project (
+    id_pengujian_sistem_project UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_penelitian_ta_kp UUID NOT NULL,
+    metode_pengujian VARCHAR(50) NOT NULL,       
+    jumlah_test_case INT DEFAULT 0,
+    jumlah_test_pass INT DEFAULT 0,
+    persentase_kelayakan NUMERIC(5,2),           
+    status_pengujian VARCHAR(30) NOT NULL,       
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_pengujian_penelitian FOREIGN KEY (id_penelitian_ta_kp) REFERENCES penelitian_ta_kp(id_penelitian_ta_kp) ON DELETE CASCADE
+);
+
+-- [TABEL 12] Pencatatan sertifikat Hak Cipta (HAKI) project mahasiswa
+CREATE TABLE hak_cipta_haki (
+    id_hak_cipta_haki UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id_penelitian_ta_kp UUID NOT NULL,
+    nomor_pendaftaran VARCHAR(100) UNIQUE,       
+    status_haki VARCHAR(50) DEFAULT 'Proses',    
+    tanggal_terbit DATE,
+    sertifikat_haki_path VARCHAR(255),           
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_haki_penelitian FOREIGN KEY (id_penelitian_ta_kp) REFERENCES penelitian_ta_kp(id_penelitian_ta_kp) ON DELETE CASCADE
+);
 
 -- =========================================================================
--- KELOMPOK 3: TRANSAKSI LAIN (PUBLIKASI & HIBAH KEMAHASISWAAN)
+-- KELOMPOK 4: TABEL DATA TRANSAKSI HETEROGEN LAIN
 -- =========================================================================
 
--- [TABEL TRANSAKSI 2] Menampung data Publikasi Ilmiah
+-- [TABEL 13] Menampung data publikasi ilmiah dari Program Studi
 CREATE TABLE publikasi_ilmiah (
     id_publikasi_ilmiah UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     id_dosen_utama UUID NOT NULL,                
@@ -120,21 +218,111 @@ CREATE TABLE publikasi_ilmiah (
     CONSTRAINT fk_pub_mahasiswa FOREIGN KEY (id_mahasiswa_kolaborator) REFERENCES mahasiswa(id_mahasiswa) ON DELETE CASCADE
 );
 
--- [TABEL TRANSAKSI 3] Menampung data Kegiatan Hibah Kemahasiswaan
+-- [TABEL 14] Menampung hibah kompetisi (PKM, P2MW) dari Kemahasiswaan
 CREATE TABLE kegiatan_hibah_mahasiswa (
     id_kegiatan_hibah_mahasiswa UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     id_mahasiswa_ketua UUID NOT NULL,            
-    jenis_program VARCHAR(50) NOT NULL,          
+    jenis_program VARCHAR(50) NOT NULL,          -- Contoh: 'PKM', 'P2MW', 'PPK Ormawa'
     judul_proposal TEXT NOT NULL,                
     dana_disetujui NUMERIC(15,2) DEFAULT 0.00,   
     sumber_dana VARCHAR(100) DEFAULT 'Kementerian', 
     tahun_kegiatan INT NOT NULL,                 
     id_dosen_pendamping UUID NOT NULL,           
     status_lolos VARCHAR(50) DEFAULT 'Lolos',    
-    url_berkas_hibah VARCHAR(255),               -- Menyimpan file proposal/laporan kemajuan hibah
+    url_berkas_hibah VARCHAR(255),               
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_hibah_mahasiswa FOREIGN KEY (id_mahasiswa_ketua) REFERENCES mahasiswa(id_mahasiswa) ON DELETE CASCADE,
     CONSTRAINT fk_hibah_dosen FOREIGN KEY (id_dosen_pendamping) REFERENCES dosen(id_dosen) ON DELETE RESTRICT
 );
+
+-- [TABEL 15] Log Audit monitoring jalannya ETL analitis P3KM
+CREATE TABLE log_integrasi_etl (
+    id_log_etl UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nama_sumber_unit VARCHAR(50) NOT NULL,       
+    tipe_proses VARCHAR(20) NOT NULL,            -- Extract, Transform, Load
+    jumlah_baris_diproses INT DEFAULT 0,
+    status_proses VARCHAR(30) NOT NULL,          -- Berhasil / Gagal
+    pesan_sistem TEXT,                           
+    eksekutor_id_dosen UUID,                      
+    waktu_eksekusi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_log_dosen FOREIGN KEY (eksekutor_id_dosen) REFERENCES dosen(id_dosen) ON DELETE SET NULL
+);
+
+
+-- =========================================================================
+-- SQL SEEDER INITIAL DATA (UNTUK SEMUA 15 TABEL)
+-- =========================================================================
+
+-- 1. Seed Data: akses
+INSERT INTO akses (idakses, namaakses, created_at, updated_at) VALUES
+('55345bf0-7105-4a1f-b270-69cab578b95e'::uuid, 'ADMINISTRATOR', '2026-04-23 08:09:46', '2026-04-23 08:09:46'),
+('22345bf0-7105-4a1f-b270-69cab578b95e'::uuid, 'DOSEN P3KM', '2026-04-23 08:10:00', '2026-04-23 08:10:00');
+
+-- 2. Seed Data: identitas
+INSERT INTO identitas (kode, namaapp, organisasi, alamat, kdpos, tlp, email, logo) VALUES
+('18796dd5-cf99-4264-9678-bf1324e4664e'::uuid, 'Data Mart Penelitian', 'Universitas Dinamika', 'Jl. Raya Kedung Baruk No.98, Surabaya', '60298', '085731803889', 'official@dinamika.ac.id', 'logo_undika.png');
+
+-- 3. Seed Data: program_studi
+INSERT INTO program_studi (id_program_studi, kode_prodi, nama_prodi, fakultas) VALUES
+('b2a1a1a1-1111-4a1f-b270-69cab578b95e'::uuid, 'SI-S1', 'S1 Sistem Informasi', 'Fakultas Teknologi & Informatika'),
+('c3b2b2b2-2222-4a1f-b270-69cab578b95e'::uuid, 'S1-DKV', 'S1 Desain Komunikasi Visual', 'Fakultas Desain & Industri Kreatif');
+
+-- 4. Seed Data: dosen
+INSERT INTO dosen (id_dosen, nidn, nama_dosen, gelar, email, keahlian_utama) VALUES
+('d1111111-1111-4444-aaaa-111111111111'::uuid, '0723018101', 'Vivine Nurcahyawati', 'M. Kom.', 'vivine@dinamika.ac.id', 'Rekayasa Perangkat Lunak'),
+('d2222222-2222-4444-aaaa-222222222222'::uuid, '0722108601', 'Julianto Lemantara', 'S.Kom., M.Eng.', 'julianto@dinamika.ac.id', 'Data Warehouse & BI'),
+('d3333333-3333-4444-aaaa-333333333333'::uuid, '0712108701', 'Endra Rahmawati', 'M.Kom.', 'endra@dinamika.ac.id', 'Sistem Informasi Manajemen');
+
+-- 5. Seed Data: mahasiswa
+INSERT INTO mahasiswa (id_mahasiswa, nim, nama_mahasiswa, id_program_studi, angkatan, email, no_telepon, status_akademik) VALUES
+('a1111111-1111-4444-aaaa-111111111111'::uuid, '22410100076', 'Insoraki Angelin Baransano', 'b2a1a1a1-1111-4a1f-b270-69cab578b95e'::uuid, 2022, '22410100076@student.dinamika.ac.id', '081234567890', 'Aktif'),
+('a2222222-2222-4444-aaaa-222222222222'::uuid, '22410100099', 'Rampa Praditya', 'b2a1a1a1-1111-4a1f-b270-69cab578b95e'::uuid, 2022, 'rampapraditya@gmail.com', '085731803889', 'Aktif');
+
+-- 6. Seed Data: users
+INSERT INTO users (idusers, username, pass, nama, email, foto, idakses, suspend, created_at, updated_at) VALUES
+('e87bfc07-bb7a-475d-ae75-3ede5f40c43f'::uuid, 'admin', 'aGtq', 'ADMINISTRATOR', 'rampapraditya@gmail.com', 'admin.png', '55345bf0-7105-4a1f-b270-69cab578b95e'::uuid, 0.0, '2026-08-18 11:37:15', '2026-08-18 11:37:15'),
+('f98ced07-bb7a-475d-ae75-3ede5f40c43f'::uuid, 'vivine_p3km', 'password123', 'Vivine Nurcahyawati', 'vivine@dinamika.ac.id', 'vivine.png', '22345bf0-7105-4a1f-b270-69cab578b95e'::uuid, 0.0, '2026-08-18 11:37:15', '2026-08-18 11:37:15');
+
+-- 7. Seed Data: penelitian_ta_kp
+INSERT INTO penelitian_ta_kp (id_penelitian_ta_kp, id_mahasiswa, jenis_kegiatan, judul_tugas_akhir, abstrak, kata_kunci, tahun_akademik, semester, status_penelitian, id_dosen_pembahas, url_github_repository, url_figma_prototype, url_live_demo) VALUES
+('p1111111-1111-4444-bbbb-111111111111'::uuid, 'a1111111-1111-4444-aaaa-111111111111'::uuid, 'TA', 'Perancangan Data Mart Untuk Kebutuhan Analisis Data Penelitian Mahasiswa Pada P3KM Universitas Dinamika', 'Abstrak mengenai pengembangan repositori analitis...', 'Data Mart, Data Warehouse, P3KM', 2026, 'Ganjil', 'Selesai', 'd2222222-2222-4444-aaaa-222222222222'::uuid, 'https://github.com', 'https://figma.com', 'https://dinamika.ac.id'),
+('p2222222-2222-4444-bbbb-222222222222'::uuid, 'a2222222-2222-4444-aaaa-222222222222'::uuid, 'KP', 'Rancang Bangun Dashboard Sistem Pemantauan Tugas Akhir Berbasis Web', 'Abstrak pengerjaan sistem monitoring KP mahasiswa...', 'Dashboard, KP, Monitoring', 2026, 'Genap', 'Berjalan', 'd3333333-3333-4444-aaaa-333333333333'::uuid, 'https://github.com', NULL, NULL);
+
+-- 8. Seed Data: pembimbing_ta_kp
+INSERT INTO pembimbing_ta_kp (id_pembimbing_ta_kp, id_penelitian_ta_kp, id_dosen, urutan_pembimbing) VALUES
+(uuid_generate_v4(), 'p1111111-1111-4444-bbbb-111111111111'::uuid, 'd1111111-1111-4444-aaaa-111111111111'::uuid, 1),
+(uuid_generate_v4(), 'p2222222-2222-4444-bbbb-222222222222'::uuid, 'd1111111-1111-4444-aaaa-111111111111'::uuid, 1),
+(uuid_generate_v4(), 'p2222222-2222-4444-bbbb-222222222222'::uuid, 'd2222222-2222-4444-aaaa-222222222222'::uuid, 2);
+
+-- 9. Seed Data: berkas_penelitian_ta_kp
+INSERT INTO berkas_penelitian_ta_kp (id_berkas_penelitian_ta_kp, id_penelitian_ta_kp, nama_file, file_path, tipe_berkas, ukuran_file) VALUES
+(uuid_generate_v4(), 'p1111111-1111-4444-bbbb-111111111111'::uuid, 'proposal_ta_insoraki.pdf', 'public/project/proposal_ta.pdf', 'Laporan Akhir PDF', 254100),
+(uuid_generate_v4(), 'p1111111-1111-4444-bbbb-111111111111'::uuid, 'source_code_laravel.zip', 'public/project/source.zip', 'Source Code', 15420000);
+
+-- 10. Seed Data: arsitektur_sistem_project
+INSERT INTO arsitektur_sistem_project (id_arsitektur_sistem_project, id_penelitian_ta_kp, metodologi_pengembangan, framework_backend, framework_frontend, jenis_database, arsitektur_perangkat) VALUES
+(uuid_generate_v4(), 'p1111111-1111-4444-bbbb-111111111111'::uuid, 'CRISP-DM / Scrum', 'Laravel', 'Blade & Bootstrap', 'PostgreSQL', 'MVC'),
+(uuid_generate_v4(), 'p2222222-2222-4444-bbbb-222222222222'::uuid, 'Waterfall', 'Express.js', 'React.js', 'MySQL', 'Monolith');
+
+-- 11. Seed Data: pengujian_sistem_project
+INSERT INTO pengujian_sistem_project (id_pengujian_sistem_project, id_penelitian_ta_kp, metode_pengujian, jumlah_test_case, jumlah_test_pass, persentase_kelayakan, status_pengujian) VALUES
+(uuid_generate_v4(), 'p1111111-1111-4444-bbbb-111111111111'::uuid, 'Blackbox Testing & UAT', 45, 45, 96.50, 'Sukses');
+
+-- 12. Seed Data: hak_cipta_haki
+INSERT INTO hak_cipta_haki (id_hak_cipta_haki, id_penelitian_ta_kp, nomor_pendaftaran, status_haki, tanggal_terbit, sertifikat_haki_path) VALUES
+(uuid_generate_v4(), 'p1111111-1111-4444-bbbb-111111111111'::uuid, 'HAKI-2026-SI-0076', 'Disetujui', '2026-10-15', 'public/haki/sertifikat_0076.pdf');
+
+-- 13. Seed Data: publikasi_ilmiah
+INSERT INTO publikasi_ilmiah (id_publikasi_ilmiah, id_dosen_utama, id_mahasiswa_kolaborator, judul_artikel, nama_jurnal_seminar, tingkat_publikasi, tahun_publikasi, url_publikasi) VALUES
+(uuid_generate_v4(), 'd1111111-1111-4444-aaaa-111111111111'::uuid, 'a1111111-1111-4444-aaaa-111111111111'::uuid, 'Designing Data Mart Infrastructure at Higher Education Environment', 'Jurnal Ilmiah Sistem Informasi (JUTISI)', 'Sinta 2', 2026, 'https://dinamika.ac.id');
+
+-- 14. Seed Data: kegiatan_hibah_mahasiswa
+INSERT INTO kegiatan_hibah_mahasiswa (id_kegiatan_hibah_mahasiswa, id_mahasiswa_ketua, jenis_program, judul_proposal, dana_disetujui, sumber_dana, tahun_kegiatan, id_dosen_pendamping, status_lolos, url_berkas_hibah) VALUES
+(uuid_generate_v4(), 'a2222222-2222-4444-aaaa-222222222222'::uuid, 'PKM-KC', 'Rancang Bangun Perangkat IoT Alat Monitoring Otomatis Lab Kampus', 7500000.00, 'Kemendikbudristek', 2026, 'd2222222-2222-4444-aaaa-222222222222'::uuid, 'Lolos PIMNAS', 'public/hibah/proposal_pkm_rampa.pdf');
+
+-- 15. Seed Data: log_integrasi_etl
+INSERT INTO log_integrasi_etl (id_log_etl, nama_sumber_unit, tipe_proses, jumlah_baris_diproses, status_proses, pesan_sistem, eksekutor_id_dosen) VALUES
+(uuid_generate_v4(), 'Perpustakaan', 'Load', 124, 'Berhasil', 'Integrasi data repository karya ilmiah sukses dipindahkan ke staging data mart', 'd1111111-1111-4444-aaaa-111111111111'::uuid);

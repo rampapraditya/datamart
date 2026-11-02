@@ -58,10 +58,6 @@ CREATE INDEX idx_users_idakses ON users(idakses);
 CREATE INDEX idx_users_id_pt ON users(id_pt);
 
 
--- =========================================================================
--- DATA SEEDER / INSERT DATA (MENGGUNAKAN CASTING UUID)
--- =========================================================================
-
 -- Input Data Akses
 INSERT INTO akses (idakses, namaakses, created_at, updated_at) VALUES
 ('55345bf0-7105-4a1f-b270-69cab578b95e'::uuid, 'ADMINISTRATOR', '2026-04-23 08:09:46', '2026-04-23 08:09:46');

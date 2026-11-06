@@ -6,10 +6,10 @@
             <div class="nav-align-top">
                 <ul class="nav nav-pills flex-column flex-md-row mb-6 gap-2 gap-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="<?php echo base_url('setting-account') ?>"><i class="icon-base ri ri-building-4-line icon-sm me-1_5"></i>Account</a>
+                        <a class="nav-link" href="{{ url('setting-account') }}"><i class="icon-base ri ri-building-4-line icon-sm me-1_5"></i>Account</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="<?php echo base_url('setting-profile') ?>"><i class="icon-base ri ri-user-3-line icon-sm me-1_5"></i>Profile</a>
+                        <a class="nav-link" href="{{ url('setting-profile') }}"><i class="icon-base ri ri-user-3-line icon-sm me-1_5"></i>Profile</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link active" href="javascript:void(0);"><i class="icon-base ri ri-lock-password-line icon-sm me-1_5"></i>Change Password</a>
@@ -87,7 +87,7 @@
             form_data.append('confpass', confpass);
 
             $.ajax({
-                url: "<?php echo base_url('setting-pass/proses'); ?>",
+                url: "{{ url('setting-pass/proses') }}",
                 dataType: 'JSON',
                 cache: false,
                 contentType: false,
@@ -104,7 +104,7 @@
                     $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Save');
                     $('#btnSave').attr('disabled', false);
 
-                    if (response.status == "Data tersimpan") {
+                    if (response.status == "Password berhasil diperbarui") {
 
                         iziToast.success({
                             title: 'Info',

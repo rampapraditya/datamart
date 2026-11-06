@@ -60,7 +60,6 @@
 </div>
 
 <script type="text/javascript">
-    
     function resetUpload() {
         let initialSrc = $('#uploadedAvatar').data('initial-src');
         $('#uploadedAvatar').attr('src', initialSrc);
@@ -71,10 +70,7 @@
         if (input.files && input.files[0]) {
             let file = input.files[0];
 
-            // 1. Validasi Ukuran File (Maksimal 10 MB)
-            // 1 KB = 1.024 Bytes
-            // 1 MB = 1.024 KB = 1.048.576 Bytes
-            // 10 MB = 10 x 1.048.576 = 10.485.760 Bytes
+            // 1. Validasi Ukuran File di Client Side (Maksimal 10 MB)
             if (file.size > 10485760) {
                 iziToast.warning({
                     title: 'Info',
@@ -85,6 +81,7 @@
                 return;
             }
 
+            // Tampilkan preview sementara
             let objectURL = URL.createObjectURL(file);
             $('#uploadedAvatar').attr('src', objectURL);
 
@@ -92,7 +89,7 @@
             form_data.append('file', file);
 
             $.ajax({
-                url: "{{ url('setting-profile/upload-foto') }}",
+                url: "{{ url('setting-profile/upload') }}",
                 dataType: 'JSON',
                 cache: false,
                 contentType: false,
@@ -103,8 +100,11 @@
                     xhr.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').attr('content'));
                 },
                 success: function(response, status, xhr) {
+                    // Update CSRF Token dari Header Response Laravel
                     let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     if (response.status == "Foto berhasil diperbarui") {
                         iziToast.success({
@@ -112,23 +112,40 @@
                             message: response.status,
                             position: 'topRight'
                         });
+
+                        // Update data-initial-src dengan URL gambar yang baru jika diperlukan
+                        $('#uploadedAvatar').data('initial-src', objectURL);
                     } else {
                         iziToast.error({
                             title: 'Gagal',
                             message: response.status,
                             position: 'topRight'
                         });
+
+                        // JIKA GAGAL: Kembalikan preview ke gambar semula
+                        resetUpload();
                     }
                 },
                 error: function(xhr, status, errorThrown) {
                     let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
+
+                    // Ambil pesan error validasi atau sistem dari Laravel jika ada
+                    let errorMessage = "Gagal mengunggah gambar ke server.";
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        errorMessage = xhr.responseJSON.message;
+                    }
 
                     iziToast.error({
                         title: 'Error',
-                        message: "Gagal mengunggah gambar ke server.",
+                        message: errorMessage,
                         position: 'topRight'
                     });
+
+                    // JIKA ERROR SISTEM: Kembalikan preview ke gambar semula
+                    resetUpload();
                 }
             });
         }

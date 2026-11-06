@@ -26,8 +26,8 @@ class Settingprofile extends Controller
         $user = Users::find(session()->get('idusers'));
         if ($user) {
             $foto = asset('img/def.png');
-            if ($user && !empty($user->foto) && file_exists(public_path($user->foto))) {
-                $foto = asset($user->foto);
+            if ($user && !empty($user->foto) && file_exists(public_path('uploads/' . $user->foto))) {
+                $foto = asset('uploads/' . $user->foto);
             }
             $data['foto'] = $foto;
             $data['namauser'] = $user->nama;
@@ -74,30 +74,23 @@ class Settingprofile extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
+        $idusers = session()->get("idusers");
+        $nama = strip_tags($request->input('nama'));
+        $email = strip_tags($request->input('email'));
+
         $data = [
-            'namaapp' => strip_tags($request->input('namaapp')),
-            'email' => strip_tags($request->input('email')),
-            'organisasi' => strip_tags($request->input('organization')),
-            'tlp' => strip_tags($request->input('tlp')),
-            'alamat' => strip_tags($request->input('address')),
-            'kdpos' => strip_tags($request->input('postalCode'))
+            'nama' => $nama,
+            'email' => $email
         ];
 
-        // update dengan where
-        // $simpan = Identitas::where('kode', $request->input('id'))->update($data);
-
-        // update tanpa where karena hanya ada satu record di tabel identitas
-        $identitas = Identitas::first();
-        if ($identitas) {
-            $simpan = $identitas->update($data);
-            if ($simpan) {
-                $status = "Data tersimpan";
-            } else {
-                $status = "Data gagal tersimpan";
-            }
+        $simpan = Users::where('idusers', $idusers)->update($data);
+        if ($simpan) {
+            $status = "Data tersimpan";
+            session()->put('nama', $nama);
         } else {
-            $status = "Data identitas tidak ditemukan. Silakan periksa database.";
+            $status = "Data gagal tersimpan";
         }
+
         return response()->json(['status' => $status], 200)
             ->header('X-CSRF-TOKEN', csrf_token());
     }
@@ -109,10 +102,15 @@ class Settingprofile extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
+        // Ambil idusers dari session untuk dikirim ke fungsi update_dengan
+        $idusers = $request->session()->get('idusers');
+
         // 2. Cek apakah ada file yang diunggah dan valid
         if ($request->hasFile('file') && $request->file('file')->isValid()) {
             $file = $request->file('file');
-            $status = $this->update_dengan($file);
+
+            // Perbaikan: Kirim variabel $idusers ke dalam parameter fungsi
+            $status = $this->update_dengan($file, $idusers);
         } else {
             $status = "File tidak ditemukan. Silakan pilih file untuk diunggah.";
         }
@@ -122,10 +120,10 @@ class Settingprofile extends Controller
             ->header('X-CSRF-TOKEN', csrf_token());
     }
 
-    private function update_dengan(UploadedFile $file)
+    private function update_dengan(UploadedFile $file, string $idusers)
     {
-        // 1. Ambil data identitas saat ini (Single Row)
-        $identitas = Identitas::first();
+        // 1. Ambil data user berdasarkan idusers
+        $user = Users::where('idusers', $idusers)->first();
 
         // 2. Validasi Ekstensi, Mime, dan Ukuran File (Maksimal 10MB = 10240 KB)
         $validator = validator(['file' => $file], [
@@ -149,20 +147,20 @@ class Settingprofile extends Controller
         // 5. Eksekusi pemindahan file fisik langsung ke folder public/uploads
         if ($file->move($destinationPath, $fileName)) {
 
-            // Hapus logo lama dari folder public/uploads jika sukses upload file baru
-            if ($identitas && !empty($identitas->logo)) {
-                $oldFilePath = public_path('uploads/' . $identitas->logo);
+            // Hapus logo/foto lama dari folder public/uploads jika sukses upload file baru
+            if ($user && !empty($user->foto)) {
+                $oldFilePath = public_path('uploads/' . $user->foto);
                 if (file_exists($oldFilePath) && is_file($oldFilePath)) {
                     unlink($oldFilePath);
                 }
             }
 
-            // 6. Jalankan logika Update jika data identitas ditemukan
-            if ($identitas) {
-                $data = ['logo' => $fileName];
-                $update = $identitas->update($data);
+            // 6. Jalankan logika Update jika data user ditemukan
+            if ($user) {
+                $data = ['foto' => $fileName];
+                $update = $user->update($data);
 
-                return $update ? "Logo berhasil diperbarui" : "Logo gagal diperbarui";
+                return $update ? "Foto berhasil diperbarui" : "Foto gagal diperbarui";
             } else {
                 // Bersihkan kembali file baru yang terlanjur ter-upload karena data DB tidak ditemukan
                 $newFilePath = public_path('uploads/' . $fileName);

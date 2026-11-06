@@ -35,7 +35,7 @@ Route::prefix('setting-profile')->group(function () {
     Route::post('/upload', [Settingprofile::class, 'upload_foto']);
 });
 
-Route::prefix('setting-password')->group(function () {
+Route::prefix('setting-pass')->group(function () {
     Route::get('/', [Settingpassword::class, 'index']);
     Route::post('/proses', [Settingpassword::class, 'proses']);
 });

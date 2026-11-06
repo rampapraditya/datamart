@@ -27,7 +27,6 @@ class Users extends Model
         'email',
         'foto',
         'idakses',
-        'id_pt',
         'suspend'
     ];
 
@@ -36,11 +35,4 @@ class Users extends Model
     {
         return $this->belongsTo(Akses::class, 'idakses', 'idakses');
     }
-
-    
-    /* 
-      Catatan:
-      - Kolom created_at dan updated_at bertipe datetime akan diisi otomatis oleh Laravel saat insert/update data.
-      - Jika di kemudian hari kamu butuh autentikasi bawaan Laravel (Auth Guard), model ini tinggal disesuaikan extends-nya menjadi Authenticatable.
-    */
 }

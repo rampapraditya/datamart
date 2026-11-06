@@ -6,7 +6,6 @@
             </span>
             <span class="app-brand-text demo menu-text fw-semibold ms-2">{{ $appname }}</span>
         </a>
-
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
             <i class="menu-toggle-icon d-xl-inline-block align-middle"></i>
         </a>
@@ -37,42 +36,32 @@
         </li>
 
         <!-- Master PT Dropdown -->
-        <li class="menu-item {{ in_array($menu, ['pt', 'visi', 'misi', 'tujuan', 'jabatan']) ? 'active open' : '' }}">
+        <li class="menu-item {{ in_array($menu, ['akses', 'dosen', 'mahasiswa']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ri ri-layout-left-line"></i>
-                <div data-i18n="Account Settings">Master PT</div>
+                <div data-i18n="Account Settings">Master</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ $menu == 'pt' ? 'active' : '' }}">
-                    <a href="{{ url('pt') }}" class="menu-link">
-                        <div data-i18n="PT">PT</div>
+                <li class="menu-item {{ $menu == 'akses' ? 'active' : '' }}">
+                    <a href="{{ url('akses') }}" class="menu-link">
+                        <div data-i18n="akses">Akses</div>
                     </a>
                 </li>
-                <li class="menu-item {{ $menu == 'visi' ? 'active' : '' }}">
-                    <a href="{{ url('visi') }}" class="menu-link">
-                        <div data-i18n="Visi">Visi</div>
+                <li class="menu-item {{ $menu == 'dosen' ? 'active' : '' }}">
+                    <a href="{{ url('dosen') }}" class="menu-link">
+                        <div data-i18n="dosen">Dosen</div>
                     </a>
                 </li>
-                <li class="menu-item {{ $menu == 'misi' ? 'active' : '' }}">
-                    <a href="{{ url('misi') }}" class="menu-link">
-                        <div data-i18n="Misi">Misi</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'tujuan' ? 'active' : '' }}">
-                    <a href="{{ url('tujuan') }}" class="menu-link">
-                        <div data-i18n="Connections">Tujuan</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'jabatan' ? 'active' : '' }}">
-                    <a href="{{ url('jabatan') }}" class="menu-link">
-                        <div data-i18n="Connections">Jabatan</div>
+                <li class="menu-item {{ $menu == 'mahasiswa' ? 'active' : '' }}">
+                    <a href="{{ url('dosen') }}" class="menu-link">
+                        <div data-i18n="mahasiswa">Mahasiswa</div>
                     </a>
                 </li>
             </ul>
         </li>
 
         <!-- Master Standart Dropdown -->
-        <li class="menu-item {{ in_array($menu, ['strategi', 'dokumen-terkait', 'referensi', 'istilah']) ? 'active open' : '' }}">
+        <!-- <li class="menu-item {{ in_array($menu, ['strategi', 'dokumen-terkait', 'referensi', 'istilah']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ri ri-table-alt-line"></i>
                 <div data-i18n="Account Settings">Master Standart</div>
@@ -99,14 +88,14 @@
                     </a>
                 </li>
             </ul>
-        </li>
+        </li> -->
 
-        <li class="menu-header mt-7">
+        <!-- <li class="menu-header mt-7">
             <span class="menu-header-text">Siklus &amp; Akredikasi</span>
-        </li>
+        </li> -->
 
         <!-- Aturan & Peraturan Dropdown -->
-        <li class="menu-header mt-7"><span class="menu-header-text">Aturan &amp; Peraturan</span></li>
+        <!-- <li class="menu-header mt-7"><span class="menu-header-text">Aturan &amp; Peraturan</span></li>
         <li class="menu-item {{ in_array($menu, ['bidang-spm', 'permen', 'standart']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ri ri-article-line"></i>
@@ -129,6 +118,6 @@
                     </a>
                 </li>
             </ul>
-        </li>
+        </li> -->
     </ul>
 </aside>

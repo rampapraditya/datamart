@@ -9,27 +9,17 @@
                         <a href="{{ url('home') }}">Dashboard</a>
                         <i class="breadcrumb-icon icon-base ri ri-arrow-right-s-line align-middle"></i>
                     </li>
-                    <li class="breadcrumb-item active">Perguruan Tinggi (PT)</li>
+                    <li class="breadcrumb-item active">Akses</li>
                 </ol>
             </nav>
             <div class="card-datatable text-nowrap">
                 <div class="dt-container dt-bootstrap5 dt-empty-footer">
                     <div class="row card-header mx-0 px-2">
                         <div class="d-md-flex justify-content-between align-items-center dt-layout-start col-md-auto me-auto">
-                            <h5 class="card-title mb-0">Perguruan Tinggi (PT)</h5>
+                            <h5 class="card-title mb-0">Akses</h5>
                         </div>
                         <div class="d-md-flex justify-content-between align-items-center dt-layout-end col-md-auto ms-auto">
-                            <!-- Mengganti btn-group dengan d-flex agar border-radius tombol aktif di semua sudut -->
                             <div class="dt-buttons d-flex flex-wrap gap-2">
-                                <!-- Tombol Export -->
-                                <button class="btn btn-label-primary waves-effect border-none" type="button" onclick="exportData()">
-                                    <span>
-                                        <span class="d-flex align-items-center gap-2">
-                                            <i class="icon-base ri ri-external-link-line icon-18px"></i>
-                                            <span class="d-none d-sm-inline-block">Export</span>
-                                        </span>
-                                    </span>
-                                </button>
                                 <button class="btn btn-label-secondary waves-effect border-none" type="button" onclick="reload()">
                                     <span>
                                         <span class="d-flex align-items-center gap-2">
@@ -56,12 +46,7 @@
                                 <thead>
                                     <tr>
                                         <th>#</th>
-                                        <th>Kode PT</th>
-                                        <th>Nama PT</th>
-                                        <th>Alamat</th>
-                                        <th>Telp</th>
-                                        <th style="text-align: center;">Logo</th>
-                                        <th style="text-align: center;">Status</th>
+                                        <th>Nama Akses</th>
                                         <th style="text-align: center;">Actions</th>
                                     </tr>
                                 </thead>
@@ -143,11 +128,11 @@
         table = $('#tb').DataTable({
             destroy: true,
             ajax: {
-                url: "{{ url('pt/ajax-list') }}",
+                url: "{{ url('akses/ajax-list') }}",
                 type: "GET"
             },
             "columnDefs": [{
-                "targets": [5, 6, 7],
+                "targets": [0, 2],
                 "className": "text-center"
             }]
         });

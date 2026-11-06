@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict WsphoDNQtTHsLmt7uJnhgsyQy0Z0MdKoJ9HEhgarhxtxJG90IQaePJsH0l7bRvg
+\restrict 5oD0f2R2pVWDqNgo2u8Jl4FAHNfemFFKEIlVPXSv7OqYanOWVh7BbZqaYV08Q99
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
 
--- Started on 2026-11-06 11:20:48
+-- Started on 2026-11-06 16:45:07
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -490,8 +490,8 @@ COPY public.publikasi_ilmiah (id_publikasi_ilmiah, id_dosen_utama, id_mahasiswa_
 --
 
 COPY public.users (idusers, username, pass, nama, email, foto, idakses, suspend, created_at, updated_at) FROM stdin;
-e87bfc07-bb7a-475d-ae75-3ede5f40c43f	admin	aGtq	ADMINISTRATOR	rampapraditya@gmail.com	admin.png	55345bf0-7105-4a1f-b270-69cab578b95e	0	2026-08-18 11:37:15	2026-08-18 11:37:15
 f98ced07-bb7a-475d-ae75-3ede5f40c43f	vivine_p3km	password123	Vivine Nurcahyawati	vivine@dinamika.ac.id	vivine.png	22345bf0-7105-4a1f-b270-69cab578b95e	0	2026-08-18 11:37:15	2026-08-18 11:37:15
+e87bfc07-bb7a-475d-ae75-3ede5f40c43f	admin	aGtq	ADMINISTRATOR	admin@gmail.com	1lXxzvnGcYnt0iIyProgEbWufijL7g95A9B0PRAw.png	55345bf0-7105-4a1f-b270-69cab578b95e	0	2026-08-18 11:37:15	2026-11-06 07:22:19
 \.
 
 
@@ -827,11 +827,11 @@ ALTER TABLE ONLY public.users
     ADD CONSTRAINT fk_users_akses FOREIGN KEY (idakses) REFERENCES public.akses(idakses) ON DELETE RESTRICT;
 
 
--- Completed on 2026-11-06 11:20:48
+-- Completed on 2026-11-06 16:45:07
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict WsphoDNQtTHsLmt7uJnhgsyQy0Z0MdKoJ9HEhgarhxtxJG90IQaePJsH0l7bRvg
+\unrestrict 5oD0f2R2pVWDqNgo2u8Jl4FAHNfemFFKEIlVPXSv7OqYanOWVh7BbZqaYV08Q99
 

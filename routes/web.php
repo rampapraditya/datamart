@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Akses;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Home;
@@ -40,29 +41,11 @@ Route::prefix('setting-pass')->group(function () {
     Route::post('/proses', [Settingpassword::class, 'proses']);
 });
 
-Route::prefix('produk')->group(function () {
-    Route::get('/', [ProdukController::class, 'index']);
-    Route::get('/promo', [ProdukController::class, 'promo']);
-});
-
-// Route::get('/pindah', [PindahHalaman::class, 'index']);
-Route::prefix('pindah')->group(function () {
-    Route::get('/', [PindahHalaman::class, 'index']);
-    Route::get('/detail', [PindahHalaman::class, 'detail']);
-});
-
-Route::prefix('formulir')->group(function () {
-    Route::get('/', [InputController::class, 'index']);
-    Route::get('/hasil-get', [InputController::class, 'prosesGet']);
-    Route::post('/hasil-post', [InputController::class, 'prosesPost']);
-    Route::get('/detail/{id}', [InputController::class, 'detail']);
-});
-
-Route::prefix('pt')->group(function () {
-    Route::get('/', [PTController::class, 'index']);
-    Route::get('/ajax-list', [PTController::class, 'ajaxlist']);
-    Route::post('/ajax-add', [PTController::class, 'ajax_add']);
-    Route::get('/show', [PTController::class, 'show']);
-    Route::post('/ajax-edit', [PTController::class, 'ajax_edit']);
-    Route::get('/hapus', [PTController::class, 'hapus']);
+Route::prefix('akses')->group(function () {
+    Route::get('/', [Akses::class, 'index']);
+    Route::get('/ajax-list', [Akses::class, 'ajaxlist']);
+    Route::post('/ajax-add', [Akses::class, 'ajax_add']);
+    Route::get('/show', [Akses::class, 'show']);
+    Route::post('/ajax-edit', [Akses::class, 'ajax_edit']);
+    Route::get('/hapus', [Akses::class, 'hapus']);
 });

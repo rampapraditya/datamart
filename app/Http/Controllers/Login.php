@@ -13,7 +13,6 @@ class Login extends Controller
     {
         $data = [];
 
-        // Menggunakan Model Eloquent (Lebih bersih dan standar Laravel)
         $tersimpan = Identitas::first();
 
         if ($tersimpan) {

@@ -111,7 +111,7 @@
                     <!-- /Logo -->
 
                     <div class="card-body mt-1">
-                        <h4 class="mb-2">Welcome to {{ $namaapp }} System! 👋🏻</h4>
+                        <h4 class="mb-2">Welcome to System 👋🏻</h4>
                         <p class="mb-5">Please sign-in to your account and start the adventure</p>
 
                         <div class="mb-5">

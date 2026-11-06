@@ -7,7 +7,7 @@
                 <script>
                     document.write(new Date().getFullYear());
                 </script>
-                P3M
+                P3KM
             </div>
             <div class="d-none d-lg-inline-block">
                 <a href="#" target="_blank" class="footer-link">Support</a>

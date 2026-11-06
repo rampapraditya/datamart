@@ -33,8 +33,8 @@ class Home extends Controller
         $identitas = Identitas::first();
         if ($identitas) {
             $logo = asset('img/def.png');
-            if (!empty($identitas->logo) && file_exists(public_path($identitas->logo))) {
-                $logo = asset($identitas->logo);
+            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
+                $logo = asset('uploads/' . $identitas->logo);
             }
             $data['appname'] = $identitas->namaapp;
             $data['logo']    = $logo;

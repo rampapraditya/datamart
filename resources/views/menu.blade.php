@@ -36,7 +36,7 @@
         </li>
 
         <!-- Master PT Dropdown -->
-        <li class="menu-item {{ in_array($menu, ['akses', 'dosen', 'mahasiswa']) ? 'active open' : '' }}">
+        <li class="menu-item {{ in_array($menu, ['akses', 'program-studi', 'dosen', 'mahasiswa']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
                 <i class="menu-icon icon-base ri ri-layout-left-line"></i>
                 <div data-i18n="Account Settings">Master</div>
@@ -45,6 +45,11 @@
                 <li class="menu-item {{ $menu == 'akses' ? 'active' : '' }}">
                     <a href="{{ url('akses') }}" class="menu-link">
                         <div data-i18n="akses">Akses</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ $menu == 'program-studi' ? 'active' : '' }}">
+                    <a href="{{ url('program-studi') }}" class="menu-link">
+                        <div data-i18n="program-studi">Program Studi</div>
                     </a>
                 </li>
                 <li class="menu-item {{ $menu == 'dosen' ? 'active' : '' }}">

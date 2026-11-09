@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Users;
 use App\Models\Identitas;
 use App\Models\Makses;
-use Illuminate\Support\Facades\Storage;
 
 class Akses extends Controller
 {

@@ -71,6 +71,10 @@ class Akses extends Controller
 
     public function ajaxList()
     {
+        if (!session()->has('logged_admin') || session()->get('logged_admin') !== true) {
+            return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
         $list = Makses::orderBy('created_at', 'asc')->get();
 
         $data = [];
@@ -98,5 +102,72 @@ class Akses extends Controller
         return response()->json(['data' => $data]);
     }
 
-    
+    public function ajax_add(Request $request)
+    {
+        if (!session()->has('logged_admin') || session()->get('logged_admin') !== true) {
+            return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $simpan = Makses::create([
+            'namaakses' => strip_tags($request->input('nama')),
+        ]);
+        $status = $simpan ? "Data tersimpan" : "Data gagal tersimpan";
+
+        return response()->json(['status' => $status], 200)
+                         ->header('X-CSRF-TOKEN', csrf_token());
+    }
+
+    public function show(Request $request)
+    {
+        if (!session()->has('logged_admin') || session()->get('logged_admin') !== true) {
+            return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $id = strip_tags($request->query('id'));
+        $data = Makses::find($id);
+
+        return response()->json($data);
+    }
+
+    public function ajax_edit(Request $request)
+    {
+        if (!session()->has('logged_admin') || session()->get('logged_admin') !== true) {
+            return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $id = strip_tags($request->input('kode'));
+        $akses = Makses::find($id);
+
+        if ($akses) {
+            $update = $akses->update([
+                'namaakses' => strip_tags($request->input('nama')),
+            ]);
+            $status = $update ? "Data tersimpan" : "Data gagal tersimpan";
+        } else {
+            $status = "Data tidak ditemukan";
+        }
+
+        return response()->json(['status' => $status], 200)
+                         ->header('X-CSRF-TOKEN', csrf_token());
+    }
+
+    public function hapus(Request $request)
+    {
+        if (!session()->has('logged_admin') || session()->get('logged_admin') !== true) {
+            return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $id = $request->query('id');
+        $akses = Makses::find($id);
+        
+        if ($akses) {
+            $hapus = $akses->delete();
+            $status = $hapus ? "Data terhapus" : "Data gagal terhapus";
+        } else {
+            $status = "Data tidak ditemukan";
+        }
+
+        return response()->json(['status' => $status], 200)
+                         ->header('X-CSRF-TOKEN', csrf_token());
+    }
 }

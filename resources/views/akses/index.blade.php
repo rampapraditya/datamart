@@ -219,7 +219,7 @@
             color: 'dark',
             icon: 'fas fa-question',
             title: 'Konfirmasi',
-            message: 'Apakah yakin menghapus strategi ' + nama + ' ?',
+            message: 'Apakah yakin menghapus akses ' + nama + ' ?',
             position: 'center', // bottomRight, bottomLeft, topRight, topLeft, topCenter, bottomCenter
             progressBarColor: 'rgb(0, 255, 184)',
             buttons: [
@@ -231,7 +231,7 @@
                         }, toast);
 
                         $.ajax({
-                            url: "{{ url('strategi/ajax-delete') }}",
+                            url: "{{ url('akses/hapus') }}",
                             type: "GET",
                             data: {
                                 id: id
@@ -282,19 +282,18 @@
         save_method = 'update';
         $('#form')[0].reset();
         $('#modal').modal('show');
-        $('#titleModal').text('Ganti Strategi');
+        $('#modal-title').text('Ganti Akses');
 
         $.ajax({
-            url: "{{ url('strategi/show') }}",
+            url: "{{ url('akses/show') }}",
             type: "GET",
             data: {
                 id: id
             },
             dataType: "JSON",
             success: function(response) {
-                document.getElementById('kode').value = response.id_strategi;
-                document.getElementById('nama').value = response.nama_strategi;
-                document.getElementById('status').value = response.status;
+                document.getElementById('kode').value = response.idakses;
+                document.getElementById('nama').value = response.namaakses;
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 iziToast.error({

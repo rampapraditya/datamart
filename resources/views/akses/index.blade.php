@@ -45,9 +45,9 @@
                             <table id="tb" class="datatables-basic table table-bordered table-responsive dataTable dtr-column">
                                 <thead>
                                     <tr>
-                                        <th>#</th>
-                                        <th>Nama Akses</th>
-                                        <th style="text-align: center;">Actions</th>
+                                        <th style="width: 5%;">#</th>
+                                        <th style="width: 80%;">Akses</th>
+                                        <th style="text-align: center; width: 15%;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -60,64 +60,36 @@
         </div>
     </div>
 
-    <div class="offcanvas offcanvas-end w-50" id="form-modal">
-        <div class="offcanvas-header border-bottom">
-            <h5 id="titleModal">Modal Title</h5>
-            <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body grow">
-            <form id="form" class="pt-0 row g-3">
-                <input type="hidden" id="kode" name="kode" readonly autocomplete="off">
-                <div class="col-sm-12">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="kodePT" class="form-control" placeholder="Kode PT" autocomplete="off">
-                        <label for="kodePT">Kode PT</label>
-                    </div>
+    <div class="modal fade" id="modal" tabindex="-1">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modal-title">Modal title</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="col-sm-12">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="namaPT" class="form-control" placeholder="Nama PT" autocomplete="off">
-                        <label for="namaPT">Nama PT</label>
-                    </div>
+                <div class="modal-body">
+                    <form id="form">
+                        <input type="hidden" id="kode" autocomplete="off" readonly>
+                        <div class="row">
+                            <div class="col-12 mb-4 mt-2">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="nama" class="form-control" placeholder="Nama Akses" autocomplete="off" />
+                                    <label for="nama">Nama Akses</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-                <div class="col-sm-12">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="alamatPT" class="form-control" placeholder="Alamat PT" autocomplete="off">
-                        <label for="alamatPT">Alamat PT</label>
-                    </div>
-                </div>
-                <div class="col-sm-12">
-                    <div class="form-floating form-floating-outline">
-                        <input type="text" id="tlpPT" class="form-control" placeholder="Telepon PT" autocomplete="off">
-                        <label for="tlpPT">Telepon PT</label>
-                    </div>
-                </div>
-                <div class="col-sm-12">
-                    <div class="form-floating form-floating-outline">
-                        <input type="file" id="logoPT" class="form-control" placeholder="Logo" autocomplete="off">
-                        <label for="logoPT">Logo</label>
-                    </div>
-                </div>
-                <div class="col-sm-12">
-                    <div class="form-floating form-floating-outline">
-                        <select id="statusPT" class="form-control">
-                            <option value="1">Aktif</option>
-                            <option value="0">Tidak Aktif</option>
-                        </select>
-                        <label for="statusPT">Status</label>
-                    </div>
-                </div>
-                <div class="col-sm-12 mt-4">
-                    <button id="btnSave" type="button" onclick="save()" class="btn btn-primary me-sm-2 waves-effect waves-light">
-                        <i class="icon-base ri ri-save-line icon-18px me-1"></i> Save
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Close
                     </button>
-                    <button type="button" class="btn btn-outline-secondary waves-effect" data-bs-dismiss="offcanvas">
-                        <i class="icon-base ri ri-close-line icon-18px me-1"></i> Cancel
-                    </button>
+                    <button id="btnSave" type="button" class="btn btn-primary" onclick="save()">Save</button>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
+
 </div>
 
 <script type="text/javascript">
@@ -127,14 +99,25 @@
     $(document).ready(function() {
         table = $('#tb').DataTable({
             destroy: true,
+            autoWidth: false,
             ajax: {
                 url: "{{ url('akses/ajax-list') }}",
                 type: "GET"
             },
             "columnDefs": [{
-                "targets": [0, 2],
-                "className": "text-center"
-            }]
+                    "targets": 0,
+                    "width": "5%"
+                },
+                {
+                    "targets": 1,
+                    "width": "80%"
+                },
+                {
+                    "targets": 2,
+                    "width": "15%",
+                    "className": "text-center"
+                }
+            ]
         });
     });
 
@@ -143,56 +126,39 @@
     }
 
     function add() {
+        if (document.activeElement) {
+            document.activeElement.blur();
+        }
         save_method = 'add';
         $('#form')[0].reset();
-        $('#titleModal').text('Tambah Perguruan Tinggi');
-
-        let myOffcanvas = document.getElementById('form-modal');
-        let openedOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(myOffcanvas);
-        openedOffcanvas.show();
+        $('#modal').modal('show');
+        $('#modal-title').text('Tambah Akses');
     }
 
     function save() {
-        let kodeSis = document.getElementById('kode').value;
-        let kode = document.getElementById('kodePT').value;
-        let nama = document.getElementById('namaPT').value;
-        let alamat = document.getElementById('alamatPT').value;
-        let tlp = document.getElementById('tlpPT').value;
-        let logo = $('#logoPT').prop('files')[0];
-        let status = document.getElementById('statusPT').value;
+        let kode = document.getElementById('kode').value;
+        let nama = document.getElementById('nama').value;
 
-        if (kode === '') {
+        if (nama === '') {
             iziToast.warning({
                 title: 'Info',
-                message: "Kode PT tidak boleh kosong",
+                message: "Nama akses tidak boleh kosong",
                 position: 'topRight'
             });
-        } else if (nama === "") {
-            iziToast.warning({
-                title: 'Info',
-                message: "Nama PT tidak boleh kosong",
-                position: 'topRight'
-            });
-
         } else {
             $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Loading...');
             $('#btnSave').attr('disabled', true);
 
             var url = "";
             if (save_method === 'add') {
-                url = "{{ url('pt/ajax-add') }}";
+                url = "{{ url('akses/ajax-add') }}";
             } else {
-                url = "{{ url('pt/ajax-edit') }}";
+                url = "{{ url('akses/ajax-edit') }}";
             }
 
             let form_data = new FormData();
-            form_data.append('kodesis', kodeSis);
             form_data.append('kode', kode);
             form_data.append('nama', nama);
-            form_data.append('alamat', alamat);
-            form_data.append('tlp', tlp);
-            form_data.append('file', logo);
-            form_data.append('status', status);
 
             $.ajax({
                 url: url,
@@ -206,11 +172,8 @@
                     xhr.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').attr('content'));
                 },
                 success: function(response, status, xhr) {
-                    // Gunakan pengecekan tipe fungsi agar aman dari crash browser
-                    if (xhr && typeof xhr.getResponseHeader === 'function') {
-                        let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                        if (csrfToken) $('meta[name="csrf-token"]').attr('content', csrfToken);
-                    }
+                    let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
+                    $('meta[name="csrf-token"]').attr('content', csrfToken);
 
                     $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Save');
                     $('#btnSave').attr('disabled', false);
@@ -224,10 +187,7 @@
                         });
 
                         reload();
-
-                        let myOffcanvas = document.getElementById('form-modal');
-                        let openedOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(myOffcanvas);
-                        openedOffcanvas.hide();
+                        $('#modal').modal('hide');
 
                     } else {
                         iziToast.info({
@@ -237,15 +197,13 @@
                         });
                     }
                 },
-                error: function(jqXHR, textStatus, errorThrown) {
-                    if (jqXHR && typeof jqXHR.getResponseHeader === 'function') {
-                        let csrfToken = jqXHR.getResponseHeader('X-CSRF-TOKEN');
-                        if (csrfToken) $('meta[name="csrf-token"]').attr('content', csrfToken);
-                    }
+                error: function(response, status, xhr) {
+                    let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
+                    $('meta[name="csrf-token"]').attr('content', csrfToken);
 
                     iziToast.error({
                         title: 'Error',
-                        message: "Error json atau Token Kedaluwarsa (419)",
+                        message: "Error json " + errorThrown,
                         position: 'topRight'
                     });
 
@@ -261,7 +219,7 @@
             color: 'dark',
             icon: 'fas fa-question',
             title: 'Konfirmasi',
-            message: 'Apakah yakin menghapus PT ' + nama + ' ?',
+            message: 'Apakah yakin menghapus strategi ' + nama + ' ?',
             position: 'center', // bottomRight, bottomLeft, topRight, topLeft, topCenter, bottomCenter
             progressBarColor: 'rgb(0, 255, 184)',
             buttons: [
@@ -273,7 +231,7 @@
                         }, toast);
 
                         $.ajax({
-                            url: "{{ url('pt/hapus') }}",
+                            url: "{{ url('strategi/ajax-delete') }}",
                             type: "GET",
                             data: {
                                 id: id
@@ -318,28 +276,25 @@
     }
 
     function ganti(id) {
+        if (document.activeElement) {
+            document.activeElement.blur();
+        }
         save_method = 'update';
         $('#form')[0].reset();
-        $('#titleModal').text('Ganti Perguruan Tinggi');
-
-        let myOffcanvas = document.getElementById('form-modal');
-        let openedOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(myOffcanvas);
-        openedOffcanvas.show();
+        $('#modal').modal('show');
+        $('#titleModal').text('Ganti Strategi');
 
         $.ajax({
-            url: "{{ url('pt/show') }}",
+            url: "{{ url('strategi/show') }}",
             type: "GET",
             data: {
                 id: id
             },
             dataType: "JSON",
             success: function(response) {
-                document.getElementById('kode').value = response.id_pt;
-                document.getElementById('kodePT').value = response.kode_pt;
-                document.getElementById('namaPT').value = response.nama_pt;
-                document.getElementById('alamatPT').value = response.alamat_pt;
-                document.getElementById('tlpPT').value = response.telepon_pt;
-                document.getElementById('statusPT').value = response.status;
+                document.getElementById('kode').value = response.id_strategi;
+                document.getElementById('nama').value = response.nama_strategi;
+                document.getElementById('status').value = response.status;
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 iziToast.error({

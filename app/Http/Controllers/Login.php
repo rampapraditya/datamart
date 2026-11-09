@@ -13,23 +13,28 @@ class Login extends Controller
     {
         $data = [];
 
-        $tersimpan = Identitas::first();
-
-        if ($tersimpan) {
-            $data['namaapp'] = $tersimpan->namaapp;
-            $data['organisasi'] = $tersimpan->organisasi;
-
-            $deflogo = asset('img/def.jpg');
-            if (!empty($tersimpan->logo)) {
-                if (file_exists(public_path($tersimpan->logo))) {
-                    $deflogo = asset($tersimpan->logo);
-                }
+        $identitas = Identitas::first();
+        if ($identitas) {
+            $logo = asset('img/def.png');
+            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
+                $logo = asset('uploads/' . $identitas->logo);
             }
-            $data['logo'] = $deflogo;
+
+            $data['appname']    = $identitas->namaapp;
+            $data['email']      = $identitas->email;
+            $data['organisasi'] = $identitas->organisasi;
+            $data['tlp']        = $identitas->tlp;
+            $data['alamat']     = $identitas->alamat;
+            $data['kdpos']      = $identitas->kdpos;
+            $data['logo']       = $logo;
         } else {
-            $data['namaapp'] = "";
+            $data['appname']    = "Data Mart";
+            $data['email']      = "";
             $data['organisasi'] = "";
-            $data['logo'] = asset('img/def.jpg');
+            $data['tlp']        = "";
+            $data['alamat']     = "";
+            $data['kdpos']      = "";
+            $data['logo']       = asset('img/def.png');
         }
 
         return view('login', $data);

@@ -33,6 +33,6 @@ class Users extends Model
     // Relasi ke tabel akses
     public function akses()
     {
-        return $this->belongsTo(Akses::class, 'idakses', 'idakses');
+        return $this->belongsTo(Makses::class, 'idakses', 'idakses');
     }
 }

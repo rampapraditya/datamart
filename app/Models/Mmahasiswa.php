@@ -24,6 +24,7 @@ class Mmahasiswa extends Model
         'nim',
         'nama_mahasiswa',
         'id_program_studi',
+        'kode_prodi',
         'angkatan',
         'email',
         'no_telepon',

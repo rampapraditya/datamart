@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict 5oD0f2R2pVWDqNgo2u8Jl4FAHNfemFFKEIlVPXSv7OqYanOWVh7BbZqaYV08Q99
+\restrict tk3dfEiAQcnZKhbfkkxBlKHXEHEC52MT9TX8oY455ooEvWoMEltsXvyuHGuMCqk
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
 
--- Started on 2026-11-06 16:45:07
+-- Started on 2026-11-12 16:09:43
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -202,7 +202,6 @@ CREATE TABLE public.mahasiswa (
     nim character varying(20) NOT NULL,
     nama_mahasiswa character varying(150) NOT NULL,
     id_program_studi uuid NOT NULL,
-    angkatan integer NOT NULL,
     email character varying(100) NOT NULL,
     no_telepon character varying(15),
     status_akademik character varying(20) DEFAULT 'Aktif'::character varying,
@@ -341,7 +340,7 @@ ALTER TABLE public.users OWNER TO postgres;
 
 COPY public.akses (idakses, namaakses, created_at, updated_at) FROM stdin;
 55345bf0-7105-4a1f-b270-69cab578b95e	ADMINISTRATOR	2026-04-23 08:09:46	2026-04-23 08:09:46
-22345bf0-7105-4a1f-b270-69cab578b95e	DOSEN P3KM	2026-04-23 08:10:00	2026-04-23 08:10:00
+22345bf0-7105-4a1f-b270-69cab578b95e	DOSEN P3KM	2026-04-23 08:10:00	2026-11-09 04:05:23
 \.
 
 
@@ -425,9 +424,9 @@ COPY public.log_integrasi_etl (id_log_etl, nama_sumber_unit, tipe_proses, jumlah
 -- Data for Name: mahasiswa; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
-COPY public.mahasiswa (id_mahasiswa, nim, nama_mahasiswa, id_program_studi, angkatan, email, no_telepon, status_akademik, created_at, updated_at) FROM stdin;
-a1111111-1111-4444-aaaa-111111111111	22410100076	Insoraki Angelin Baransano	b2a1a1a1-1111-4a1f-b270-69cab578b95e	2022	22410100076@student.dinamika.ac.id	081234567890	Aktif	2026-11-02 14:43:15.699483	2026-11-02 14:43:15.699483
-a2222222-2222-4444-aaaa-222222222222	22410100099	Rampa Praditya	b2a1a1a1-1111-4a1f-b270-69cab578b95e	2022	rampapraditya@gmail.com	085731803889	Aktif	2026-11-02 14:43:15.699483	2026-11-02 14:43:15.699483
+COPY public.mahasiswa (id_mahasiswa, nim, nama_mahasiswa, id_program_studi, email, no_telepon, status_akademik, created_at, updated_at) FROM stdin;
+a1111111-1111-4444-aaaa-111111111111	22410100076	Insoraki Angelin Baransano	b2a1a1a1-1111-4a1f-b270-69cab578b95e	22410100076@student.dinamika.ac.id	081234567890	Aktif	2026-11-02 14:43:15.699483	2026-11-02 14:43:15.699483
+a2222222-2222-4444-aaaa-222222222222	22410100099	Rampa Praditya	b2a1a1a1-1111-4a1f-b270-69cab578b95e	rampapraditya@gmail.com	085731803889	Aktif	2026-11-02 14:43:15.699483	2026-11-02 14:43:15.699483
 \.
 
 
@@ -827,11 +826,11 @@ ALTER TABLE ONLY public.users
     ADD CONSTRAINT fk_users_akses FOREIGN KEY (idakses) REFERENCES public.akses(idakses) ON DELETE RESTRICT;
 
 
--- Completed on 2026-11-06 16:45:07
+-- Completed on 2026-11-12 16:09:43
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 5oD0f2R2pVWDqNgo2u8Jl4FAHNfemFFKEIlVPXSv7OqYanOWVh7BbZqaYV08Q99
+\unrestrict tk3dfEiAQcnZKhbfkkxBlKHXEHEC52MT9TX8oY455ooEvWoMEltsXvyuHGuMCqk
 

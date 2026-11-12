@@ -96,8 +96,6 @@ class Akses extends Controller
             $no++;
         }
 
-        session()->save();
-
         return response()->json(['data' => $data]);
     }
 

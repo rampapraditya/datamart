@@ -58,7 +58,7 @@
                     </a>
                 </li>
                 <li class="menu-item {{ $menu == 'mahasiswa' ? 'active' : '' }}">
-                    <a href="{{ url('dosen') }}" class="menu-link">
+                    <a href="{{ url('mahasiswa') }}" class="menu-link">
                         <div data-i18n="mahasiswa">Mahasiswa</div>
                     </a>
                 </li>

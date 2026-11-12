@@ -9,6 +9,7 @@ use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\PindahHalaman;
 use App\Http\Controllers\InputController;
 use App\Http\Controllers\Login;
+use App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\Programstudi;
 use App\Http\Controllers\PTController;
 use App\Http\Controllers\Settingaccount;
@@ -68,4 +69,13 @@ Route::prefix('dosen')->group(function () {
     Route::get('/show', [Dosen::class, 'show']);
     Route::post('/ajax-edit', [Dosen::class, 'ajax_edit']);
     Route::get('/hapus', [Dosen::class, 'hapus']);
+});
+
+Route::prefix('mahasiswa')->group(function () {
+    Route::get('/', [Mahasiswa::class, 'index']);
+    Route::get('/ajax-list', [Mahasiswa::class, 'ajaxlist']);
+    Route::post('/ajax-add', [Mahasiswa::class, 'ajax_add']);
+    Route::get('/show', [Mahasiswa::class, 'show']);
+    Route::post('/ajax-edit', [Mahasiswa::class, 'ajax_edit']);
+    Route::get('/hapus', [Mahasiswa::class, 'hapus']);
 });

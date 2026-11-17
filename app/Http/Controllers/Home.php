@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Identitas;
-use App\Models\Users;
+use App\Models\AppSetting;
+use App\Models\User;
 
 class Home extends Controller
 {
@@ -14,36 +14,36 @@ class Home extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil data menu aktif
+        // 1. Ambil data menu aktif
         $data['menu'] = $request->segment(1);
 
-        // 3. Ambil data nama dan akses langsung dari session login
+        // 2. Ambil data nama dan akses langsung dari session login
         $data['nama']  = session()->get('nama');
         $data['akses'] = session()->get('namaakses');
 
-        // 4. Mengambil Foto Profil Asli Pengguna dari database
+        // 3. Mengambil Foto Profil Pengguna dari tabel 'users'
         $foto = asset('img/def.png');
-        $user = Users::find(session()->get('idusers'));
-        if ($user && !empty($user->foto) && file_exists(public_path($user->foto))) {
-            $foto = asset($user->foto);
+        $user = User::find(session()->get('idusers'));
+        if ($user && !empty($user->foto_profil) && file_exists(public_path($user->foto_profil))) {
+            $foto = asset($user->foto_profil);
         }
         $data['foto'] = $foto;
 
-        // 5. Mengambil Nama Aplikasi & Logo Aplikasi dari tabel 'identitas'
-        $identitas = Identitas::first();
-        if ($identitas) {
+        // 4. Mengambil Nama Aplikasi & Logo Aplikasi dari tabel 'app_settings'
+        $setting = AppSetting::first();
+        if ($setting) {
             $logo = asset('img/def.png');
-            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
-                $logo = asset('uploads/' . $identitas->logo);
+            if (!empty($setting->logo_path) && file_exists(public_path($setting->logo_path))) {
+                $logo = asset($setting->logo_path);
             }
-            $data['appname'] = $identitas->namaapp;
+            $data['appname'] = $setting->app_name;
             $data['logo']    = $logo;
         } else {
-            $data['appname'] = "Data Mart";
+            $data['appname'] = "Data Mart P3KM";
             $data['logo']    = asset('img/def.png');
         }
 
-        // 6. Tampilkan halaman view home utama (resources/views/home/index.blade.php)
+        // 5. Tampilkan halaman view home utama (resources/views/home/index.blade.php)
         return view('home.index', $data);
     }
 }

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Identitas;
-use App\Models\Users;
-use App\Libraries\Modul;
+use Illuminate\Support\Facades\Hash;
+use App\Models\AppSetting;
+use App\Models\User;
 
 class Settingpassword extends Controller
 {
@@ -15,56 +15,49 @@ class Settingpassword extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil data menu aktif
-        $data['menu'] = $request->segment(1);
-
-        // 3. Ambil data nama dan akses langsung dari session login
+        $data['menu']  = $request->segment(1);
         $data['nama']  = session()->get('nama');
         $data['akses'] = session()->get('namaakses');
 
-        // 4. Mengambil Foto Profil Asli Pengguna dari database
-        $user = Users::find(session()->get('idusers'));
+        $user = User::find(session()->get('idusers'));
         if ($user) {
             $foto = asset('img/def.png');
-            if ($user && !empty($user->foto) && file_exists(public_path('uploads/' . $user->foto))) {
-                $foto = asset('uploads/' . $user->foto);
+            if (!empty($user->foto_profil) && file_exists(public_path($user->foto_profil))) {
+                $foto = asset($user->foto_profil);
             }
-            $data['foto'] = $foto;
-            $data['namauser'] = $user->nama;
+            $data['foto']       = $foto;
+            $data['namauser']   = $user->name;
             $data['emailusers'] = $user->email;
         } else {
-            $data['foto'] = asset('img/def.png');
-            $data['namauser'] = '';
+            $data['foto']       = asset('img/def.png');
+            $data['namauser']   = '';
             $data['emailusers'] = '';
         }
 
-        // 5. Mengambil Nama Aplikasi & Logo Aplikasi dari tabel 'identitas'
-        $identitas = Identitas::first();
-        if ($identitas) {
+        $setting = AppSetting::first();
+        if ($setting) {
             $logo = asset('img/def.png');
-            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
-                $logo = asset('uploads/' . $identitas->logo);
+            if (!empty($setting->logo_path) && file_exists(public_path($setting->logo_path))) {
+                $logo = asset($setting->logo_path);
             }
 
-            $data['appname']    = $identitas->namaapp;
-            $data['email']      = $identitas->email;
-            $data['organisasi'] = $identitas->organisasi;
-            $data['tlp']        = $identitas->tlp;
-            $data['alamat']     = $identitas->alamat;
-            $data['kdpos']      = $identitas->kdpos;
+            $data['appname']    = $setting->app_name;
+            $data['email']      = 'p3km@dinamika.ac.id';
+            $data['organisasi'] = $setting->instansi;
+            $data['tlp']        = '-';
+            $data['alamat']     = 'Jl. Raya Kedung Baruk No. 98, Surabaya';
+            $data['kdpos']      = '60298';
             $data['logo']       = $logo;
         } else {
-            // Fallback jika database kosong
-            $data['appname']    = "Data Mart";
+            $data['appname']    = "Data Mart P3KM";
             $data['email']      = "";
-            $data['organisasi'] = "";
+            $data['organisasi'] = "Universitas Dinamika";
             $data['tlp']        = "";
             $data['alamat']     = "";
             $data['kdpos']      = "";
             $data['logo']       = asset('img/def.png');
         }
 
-        // 6. Tampilkan halaman
         return view('setting.password', $data);
     }
 
@@ -74,35 +67,25 @@ class Settingpassword extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $oldpass = $request->input('oldpass');
-        $newpass = $request->input('newpass');
+        $oldpass  = $request->input('oldpass');
+        $newpass  = $request->input('newpass');
         $confpass = $request->input('confpass');
 
-        $idusers = session()->get("idusers");
-
-        // Cari data user berdasarkan idusers
-        $user = Users::where('idusers', $idusers)->first();
+        $user = User::find(session()->get('idusers'));
 
         if (!$user) {
             $status = "User tidak ditemukan";
+        } elseif (!Hash::check($oldpass, $user->password)) {
+            $status = "Password lama tidak sesuai";
+        } elseif ($newpass !== $confpass) {
+            $status = "Password baru dan konfirmasi tidak sesuai";
         } else {
-            // Validasi password lama
-            $oldpassEnkrip = Modul::enkrip_pass($oldpass);
-            if ($user->pass !== $oldpassEnkrip) {
-                $status = "Password lama tidak sesuai";
-            } elseif ($newpass !== $confpass) {
-                $status = "Password baru dan konfirmasi tidak sesuai";
-            } else {
-                // Update password baru
-                $user->pass = Modul::enkrip_pass($newpass);
-                $user->save();
-                $status = "Password berhasil diperbarui";
-            }
+            $user->password = Hash::make($newpass);
+            $user->save();
+            $status = "Password berhasil diperbarui";
         }
 
-        $output = ['status' => $status];
-
-        return response()->json($output, 200)
+        return response()->json(['status' => $status], 200)
             ->header('X-CSRF-TOKEN', csrf_token());
     }
 }

@@ -1,56 +1,74 @@
 <?php
 
-use App\Http\Controllers\Akses;
-use App\Http\Controllers\Dosen;
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\Home;
-use App\Http\Controllers\ProdukController;
-use App\Http\Controllers\PindahHalaman;
-use App\Http\Controllers\InputController;
 use App\Http\Controllers\Login;
-use App\Http\Controllers\Mahasiswa;
-use App\Http\Controllers\Programstudi;
-use App\Http\Controllers\PTController;
+use App\Http\Controllers\Home;
 use App\Http\Controllers\Settingaccount;
-use App\Http\Controllers\Settingpassword;
 use App\Http\Controllers\Settingprofile;
+use App\Http\Controllers\Settingpassword;
+use App\Http\Controllers\Akses;
+use App\Http\Controllers\Programstudi;
+use App\Http\Controllers\Dosen;
+use App\Http\Controllers\Mahasiswa;
+use App\Http\Controllers\Jenispenelitian;
+use App\Http\Controllers\Sumberdata;
+use App\Http\Controllers\Dimensiwaktu;
+use App\Http\Controllers\Faktapenelitian;
+use App\Http\Controllers\Etlupload;
+use App\Http\Controllers\Etlproses;
+use App\Http\Controllers\Etllog;
+use App\Http\Controllers\Kualitasdata;
+use App\Http\Controllers\Laporan;
 
-Route::group([], function () {
-    Route::get('/', [Home::class, 'index']);
-    Route::get('/home', [Home::class, 'index']);
+// ============================================================================
+// 1. AUTENTIKASI & DASHBOARD UTAMA
+// ============================================================================
+Route::get('/', [Login::class, 'index']);
+Route::get('/login', [Login::class, 'index'])->name('login');
+Route::post('/login/proses', [Login::class, 'proses']);
+Route::get('/logout', [Login::class, 'logout']);
+
+Route::get('/home', [Home::class, 'index']);
+
+// Laporan Penelitian & Akreditasi P3KM
+Route::prefix('laporan')->group(function () {
+    Route::get('/', [Laporan::class, 'index']);
+    Route::get('/ajax-list', [Laporan::class, 'ajaxlist']);
+    Route::get('/export-excel', [Laporan::class, 'exportExcel']);
+    Route::get('/export-pdf', [Laporan::class, 'exportPdf']);
 });
 
-Route::prefix('login')->group(function () {
-    Route::get('/', [Login::class, 'index']);
-    Route::post('/proses', [Login::class, 'proses']);
-    Route::get('/logout', [Login::class, 'logout']);
+// ============================================================================
+// 2. INTEGRASI DATA (ETL)
+// ============================================================================
+Route::prefix('etl-upload')->group(function () {
+    Route::get('/', [Etlupload::class, 'index']);
+    Route::get('/ajax-list', [Etlupload::class, 'ajaxlist']);
+    Route::post('/proses-upload', [Etlupload::class, 'prosesUpload']);
+    Route::get('/hapus', [Etlupload::class, 'hapus']);
 });
 
-Route::prefix('setting-account')->group(function () {
-    Route::get('/', [Settingaccount::class, 'index']);
-    Route::post('/proses', [Settingaccount::class, 'proses']);
-    Route::post('/upload', [Settingaccount::class, 'upload_foto']);
+Route::prefix('etl-proses')->group(function () {
+    Route::get('/', [Etlproses::class, 'index']);
+    Route::get('/preview-staging', [Etlproses::class, 'previewStaging']);
+    Route::post('/jalankan-etl', [Etlproses::class, 'jalankanEtl']);
 });
 
-Route::prefix('setting-profile')->group(function () {
-    Route::get('/', [Settingprofile::class, 'index']);
-    Route::post('/proses', [Settingprofile::class, 'proses']);
-    Route::post('/upload', [Settingprofile::class, 'upload_foto']);
+Route::prefix('etl-log')->group(function () {
+    Route::get('/', [Etllog::class, 'index']);
+    Route::get('/ajax-list', [Etllog::class, 'ajaxlist']);
+    Route::get('/show', [Etllog::class, 'show']);
 });
 
-Route::prefix('setting-pass')->group(function () {
-    Route::get('/', [Settingpassword::class, 'index']);
-    Route::post('/proses', [Settingpassword::class, 'proses']);
-});
-
-Route::prefix('akses')->group(function () {
-    Route::get('/', [Akses::class, 'index']);
-    Route::get('/ajax-list', [Akses::class, 'ajaxlist']);
-    Route::post('/ajax-add', [Akses::class, 'ajax_add']);
-    Route::get('/show', [Akses::class, 'show']);
-    Route::post('/ajax-edit', [Akses::class, 'ajax_edit']);
-    Route::get('/hapus', [Akses::class, 'hapus']);
+// ============================================================================
+// 3. DATA MART (STAR SCHEMA: FAKTA & 6 DIMENSI)
+// ============================================================================
+Route::prefix('fakta-penelitian')->group(function () {
+    Route::get('/', [Faktapenelitian::class, 'index']);
+    Route::get('/ajax-list', [Faktapenelitian::class, 'ajaxlist']);
+    Route::get('/show', [Faktapenelitian::class, 'show']);
+    Route::get('/hapus', [Faktapenelitian::class, 'hapus']);
 });
 
 Route::prefix('program-studi')->group(function () {
@@ -78,4 +96,63 @@ Route::prefix('mahasiswa')->group(function () {
     Route::get('/show', [Mahasiswa::class, 'show']);
     Route::post('/ajax-edit', [Mahasiswa::class, 'ajax_edit']);
     Route::get('/hapus', [Mahasiswa::class, 'hapus']);
+});
+
+Route::prefix('jenis-penelitian')->group(function () {
+    Route::get('/', [Jenispenelitian::class, 'index']);
+    Route::get('/ajax-list', [Jenispenelitian::class, 'ajaxlist']);
+    Route::post('/ajax-add', [Jenispenelitian::class, 'ajax_add']);
+    Route::get('/show', [Jenispenelitian::class, 'show']);
+    Route::post('/ajax-edit', [Jenispenelitian::class, 'ajax_edit']);
+    Route::get('/hapus', [Jenispenelitian::class, 'hapus']);
+});
+
+Route::prefix('sumber-data')->group(function () {
+    Route::get('/', [Sumberdata::class, 'index']);
+    Route::get('/ajax-list', [Sumberdata::class, 'ajaxlist']);
+    Route::post('/ajax-add', [Sumberdata::class, 'ajax_add']);
+    Route::get('/show', [Sumberdata::class, 'show']);
+    Route::post('/ajax-edit', [Sumberdata::class, 'ajax_edit']);
+    Route::get('/hapus', [Sumberdata::class, 'hapus']);
+});
+
+Route::prefix('dimensi-waktu')->group(function () {
+    Route::get('/', [Dimensiwaktu::class, 'index']);
+    Route::get('/ajax-list', [Dimensiwaktu::class, 'ajaxlist']);
+});
+
+// ============================================================================
+// 4. EVALUASI KUALITAS DATA, HAK AKSES & PENGATURAN
+// ============================================================================
+Route::prefix('kualitas-data')->group(function () {
+    Route::get('/', [Kualitasdata::class, 'index']);
+    Route::get('/ajax-list', [Kualitasdata::class, 'ajaxlist']);
+    Route::post('/jalankan-uji', [Kualitasdata::class, 'jalankanUji']);
+    Route::get('/show', [Kualitasdata::class, 'show']);
+});
+
+Route::prefix('akses')->group(function () {
+    Route::get('/', [Akses::class, 'index']);
+    Route::get('/ajax-list', [Akses::class, 'ajaxlist']);
+    Route::post('/ajax-add', [Akses::class, 'ajax_add']);
+    Route::get('/show', [Akses::class, 'show']);
+    Route::post('/ajax-edit', [Akses::class, 'ajax_edit']);
+    Route::get('/hapus', [Akses::class, 'hapus']);
+});
+
+Route::prefix('setting-account')->group(function () {
+    Route::get('/', [Settingaccount::class, 'index']);
+    Route::post('/proses', [Settingaccount::class, 'proses']);
+    Route::post('/upload-foto', [Settingaccount::class, 'upload_foto']);
+});
+
+Route::prefix('setting-profile')->group(function () {
+    Route::get('/', [Settingprofile::class, 'index']);
+    Route::post('/proses', [Settingprofile::class, 'proses']);
+    Route::post('/upload-foto', [Settingprofile::class, 'upload_foto']);
+});
+
+Route::prefix('setting-password')->group(function () {
+    Route::get('/', [Settingpassword::class, 'index']);
+    Route::post('/proses', [Settingpassword::class, 'proses']);
 });

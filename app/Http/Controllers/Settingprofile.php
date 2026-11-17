@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Identitas;
-use App\Models\Users;
+use App\Models\AppSetting;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 
 class Settingprofile extends Controller
@@ -15,56 +15,49 @@ class Settingprofile extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil data menu aktif
-        $data['menu'] = $request->segment(1);
-
-        // 3. Ambil data nama dan akses langsung dari session login
+        $data['menu']  = $request->segment(1);
         $data['nama']  = session()->get('nama');
         $data['akses'] = session()->get('namaakses');
 
-        // 4. Mengambil Foto Profil Asli Pengguna dari database
-        $user = Users::find(session()->get('idusers'));
+        $user = User::find(session()->get('idusers'));
         if ($user) {
             $foto = asset('img/def.png');
-            if ($user && !empty($user->foto) && file_exists(public_path('uploads/' . $user->foto))) {
-                $foto = asset('uploads/' . $user->foto);
+            if (!empty($user->foto_profil) && file_exists(public_path($user->foto_profil))) {
+                $foto = asset($user->foto_profil);
             }
-            $data['foto'] = $foto;
-            $data['namauser'] = $user->nama;
+            $data['foto']       = $foto;
+            $data['namauser']   = $user->name;
             $data['emailusers'] = $user->email;
         } else {
-            $data['foto'] = asset('img/def.png');
-            $data['namauser'] = '';
+            $data['foto']       = asset('img/def.png');
+            $data['namauser']   = '';
             $data['emailusers'] = '';
         }
 
-        // 5. Mengambil Nama Aplikasi & Logo Aplikasi dari tabel 'identitas'
-        $identitas = Identitas::first();
-        if ($identitas) {
+        $setting = AppSetting::first();
+        if ($setting) {
             $logo = asset('img/def.png');
-            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
-                $logo = asset('uploads/' . $identitas->logo);
+            if (!empty($setting->logo_path) && file_exists(public_path($setting->logo_path))) {
+                $logo = asset($setting->logo_path);
             }
 
-            $data['appname']    = $identitas->namaapp;
-            $data['email']      = $identitas->email;
-            $data['organisasi'] = $identitas->organisasi;
-            $data['tlp']        = $identitas->tlp;
-            $data['alamat']     = $identitas->alamat;
-            $data['kdpos']      = $identitas->kdpos;
+            $data['appname']    = $setting->app_name;
+            $data['email']      = 'p3km@dinamika.ac.id';
+            $data['organisasi'] = $setting->instansi;
+            $data['tlp']        = '-';
+            $data['alamat']     = 'Jl. Raya Kedung Baruk No. 98, Surabaya';
+            $data['kdpos']      = '60298';
             $data['logo']       = $logo;
         } else {
-            // Fallback jika database kosong
-            $data['appname']    = "Data Mart";
+            $data['appname']    = "Data Mart P3KM";
             $data['email']      = "";
-            $data['organisasi'] = "";
+            $data['organisasi'] = "Universitas Dinamika";
             $data['tlp']        = "";
             $data['alamat']     = "";
             $data['kdpos']      = "";
             $data['logo']       = asset('img/def.png');
         }
 
-        // 6. Tampilkan halaman
         return view('setting.profile', $data);
     }
 
@@ -74,21 +67,25 @@ class Settingprofile extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $idusers = session()->get("idusers");
-        $nama = strip_tags($request->input('nama'));
-        $email = strip_tags($request->input('email'));
+        $idusers = session()->get('idusers');
+        $nama    = strip_tags($request->input('nama'));
+        $email   = strip_tags($request->input('email'));
 
-        $data = [
-            'nama' => $nama,
-            'email' => $email
-        ];
+        $user = User::find($idusers);
+        if ($user) {
+            $simpan = $user->update([
+                'name'  => $nama,
+                'email' => $email,
+            ]);
 
-        $simpan = Users::where('idusers', $idusers)->update($data);
-        if ($simpan) {
-            $status = "Data tersimpan";
-            session()->put('nama', $nama);
+            if ($simpan) {
+                $status = "Data tersimpan";
+                session()->put('nama', $nama);
+            } else {
+                $status = "Data gagal tersimpan";
+            }
         } else {
-            $status = "Data gagal tersimpan";
+            $status = "User tidak ditemukan";
         }
 
         return response()->json(['status' => $status], 200)
@@ -97,72 +94,53 @@ class Settingprofile extends Controller
 
     public function upload_foto(Request $request)
     {
-        // 1. Proteksi Session Login ala Laravel
         if (!$request->session()->has('logged_admin') || $request->session()->get('logged_admin') !== true) {
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // Ambil idusers dari session untuk dikirim ke fungsi update_dengan
         $idusers = $request->session()->get('idusers');
 
-        // 2. Cek apakah ada file yang diunggah dan valid
         if ($request->hasFile('file') && $request->file('file')->isValid()) {
             $file = $request->file('file');
-
-            // Perbaikan: Kirim variabel $idusers ke dalam parameter fungsi
             $status = $this->update_dengan($file, $idusers);
         } else {
             $status = "File tidak ditemukan. Silakan pilih file untuk diunggah.";
         }
 
-        // 3. Return JSON Response beserta token baru untuk AJAX
         return response()->json(['status' => $status], 200)
             ->header('X-CSRF-TOKEN', csrf_token());
     }
 
     private function update_dengan(UploadedFile $file, string $idusers)
     {
-        // 1. Ambil data user berdasarkan idusers
-        $user = Users::where('idusers', $idusers)->first();
+        $user = User::find($idusers);
 
-        // 2. Validasi Ekstensi, Mime, dan Ukuran File (Maksimal 10MB = 10240 KB)
         $validator = validator(['file' => $file], [
             'file' => 'image|mimes:jpeg,jpg,png|max:10240',
         ]);
 
         if ($validator->fails()) {
-            // Cek spesifik jika ukurannya yang melebihi batas
             if ($file->getSize() / 1024 / 1024 >= 10) {
                 return "Hanya diperkenankan file di bawah 10 MB";
             }
             return "Hanya diperkenankan file gambar (JPG/JPEG/PNG)";
         }
 
-        // 3. Buat nama file acak yang unik & aman
         $fileName = $file->hashName();
-
-        // 4. Tentukan target folder tujuan (langsung ke public/uploads)
         $destinationPath = public_path('uploads');
 
-        // 5. Eksekusi pemindahan file fisik langsung ke folder public/uploads
         if ($file->move($destinationPath, $fileName)) {
-
-            // Hapus logo/foto lama dari folder public/uploads jika sukses upload file baru
-            if ($user && !empty($user->foto)) {
-                $oldFilePath = public_path('uploads/' . $user->foto);
+            if ($user && !empty($user->foto_profil)) {
+                $oldFilePath = public_path($user->foto_profil);
                 if (file_exists($oldFilePath) && is_file($oldFilePath)) {
                     unlink($oldFilePath);
                 }
             }
 
-            // 6. Jalankan logika Update jika data user ditemukan
             if ($user) {
-                $data = ['foto' => $fileName];
-                $update = $user->update($data);
-
+                $update = $user->update(['foto_profil' => 'uploads/' . $fileName]);
                 return $update ? "Foto berhasil diperbarui" : "Foto gagal diperbarui";
             } else {
-                // Bersihkan kembali file baru yang terlanjur ter-upload karena data DB tidak ditemukan
                 $newFilePath = public_path('uploads/' . $fileName);
                 if (file_exists($newFilePath) && is_file($newFilePath)) {
                     unlink($newFilePath);

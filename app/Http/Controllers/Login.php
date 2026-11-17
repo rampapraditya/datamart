@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Identitas;
-use App\Models\Users;
-use App\Libraries\Modul;
+use Illuminate\Support\Facades\Hash;
+use App\Models\AppSetting;
+use App\Models\User;
 
 class Login extends Controller
 {
@@ -13,24 +13,26 @@ class Login extends Controller
     {
         $data = [];
 
-        $identitas = Identitas::first();
-        if ($identitas) {
+        $setting = AppSetting::first();
+        if ($setting) {
             $logo = asset('img/def.png');
-            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
-                $logo = asset('uploads/' . $identitas->logo);
+            if (!empty($setting->logo_path) && file_exists(public_path($setting->logo_path))) {
+                $logo = asset($setting->logo_path);
+            } elseif (!empty($setting->logo_path) && file_exists(public_path('uploads/' . $setting->logo_path))) {
+                $logo = asset('uploads/' . $setting->logo_path);
             }
 
-            $data['appname']    = $identitas->namaapp;
-            $data['email']      = $identitas->email;
-            $data['organisasi'] = $identitas->organisasi;
-            $data['tlp']        = $identitas->tlp;
-            $data['alamat']     = $identitas->alamat;
-            $data['kdpos']      = $identitas->kdpos;
+            $data['appname']    = $setting->app_name;
+            $data['email']      = 'p3km@dinamika.ac.id';
+            $data['organisasi'] = $setting->instansi;
+            $data['tlp']        = '-';
+            $data['alamat']     = 'Jl. Raya Kedung Baruk No. 98, Surabaya';
+            $data['kdpos']      = '60298';
             $data['logo']       = $logo;
         } else {
-            $data['appname']    = "Data Mart";
+            $data['appname']    = "Data Mart P3KM";
             $data['email']      = "";
-            $data['organisasi'] = "";
+            $data['organisasi'] = "Universitas Dinamika";
             $data['tlp']        = "";
             $data['alamat']     = "";
             $data['kdpos']      = "";
@@ -48,28 +50,28 @@ class Login extends Controller
         $username = strip_tags($request->input('user'));
         $passwordRaw = strip_tags($request->input('pass'));
 
-        $user = Users::where('username', $username)->first();
+        $user = User::with('role')->where('username', $username)->first();
 
         if (!$user) {
             $status = "Sorry, user not found!";
+        } elseif (!$user->is_active) {
+            $status = "Account is inactive!";
         } else {
-            // 3. JALAN KAN ENKRIPSI KUSTOM (Mengganti md5 lama dengan fungsi library baru)
-            $passwordEnkrip = Modul::enkrip_pass($passwordRaw);
-
-            // 4. Validasi password langsung mencocokkan nilai kolom 'pass' pada objek $user
-            if ($user->pass !== $passwordEnkrip) {
+            // 2. Validasi password menggunakan Hash Laravel (Bcrypt)
+            if (!Hash::check($passwordRaw, $user->password)) {
                 $status = "You are not authorized to access!";
             } else {
-                // 5 & 6. Validasi tingkatan hak akses & Set Session Laravel (Menggunakan Relasi Modern)
-                if ($user->akses && $user->akses->namaakses === "ADMINISTRATOR") {
+                // 3. Validasi hak akses berdasarkan kode_role baru
+                if ($user->role && in_array($user->role->kode_role, ['ADMIN_P3KM', 'PIMPINAN', 'OPERATOR'])) {
                     session()->put([
-                        'idusers'      => $user->idusers,
-                        'nama'         => $user->nama,
-                        'namaakses'    => $user->akses->namaakses,
+                        'idusers'      => $user->id,
+                        'nama'         => $user->name,
+                        'kode_role'    => $user->role->kode_role,
+                        'namaakses'    => $user->role->nama_role,
                         'logged_admin' => true
                     ]);
-                    
-                    // Commit session secara paksa agar langsung terkunci saat halaman berpindah
+
+                    // Commit session secara paksa sebelum redirect AJAX
                     session()->save();
 
                     $status = "ok";
@@ -79,19 +81,16 @@ class Login extends Controller
             }
         }
 
-        // 7. Kembalikan response JSON beserta Token CSRF baru agar disinkronkan oleh iziToast
+        // 4. Kembalikan response JSON beserta Token CSRF baru
         return response()->json(['status' => $status], 200)
             ->header('X-CSRF-TOKEN', csrf_token());
     }
 
-
     public function logout()
     {
-        // Menghapus dan membersihkan seluruh isi session (setara dengan session()->destroy())
         session()->flush();
         clearstatcache();
 
-        // Mengarahkan langsung (redirect) ke halaman login utama
         return redirect('login');
     }
 }

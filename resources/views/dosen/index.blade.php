@@ -45,13 +45,12 @@
                             <table id="tb" class="datatables-basic table table-bordered table-responsive dataTable dtr-column">
                                 <thead>
                                     <tr>
-                                        <th style="width: 4%;">#</th>
-                                        <th style="width: 11%;">NIDN</th>
-                                        <th style="width: 21%;">Dosen</th>
-                                        <th style="width: 12%;">Gelar</th>
-                                        <th style="width: 21%;">Email</th>
-                                        <th style="width: 20%;">Keahlian</th>
-                                        <th style="text-align: center; width: 11%;">Action</th>
+                                        <th style="width: 5%;">#</th>
+                                        <th style="width: 14%;">NIDN / NIK</th>
+                                        <th style="width: 31%;">Nama Lengkap &amp; Gelar</th>
+                                        <th style="width: 24%;">Homebase Prodi</th>
+                                        <th style="width: 12%; text-align: center;">Status</th>
+                                        <th style="text-align: center; width: 14%;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -74,43 +73,44 @@
                 <div class="modal-body">
                     <form id="form">
                         <input type="hidden" id="kode" autocomplete="off" readonly>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="text" id="nidn" class="form-control" placeholder="NIDN" autocomplete="off" />
-                                    <label for="nidn">NIDN</label>
+                                    <input type="text" id="nidn" class="form-control" placeholder="NIDN / NIK" autocomplete="off" />
+                                    <label for="nidn">NIDN / NIK</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                            <div class="col-md-6">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="text" id="nama" class="form-control" placeholder="Nama Dosen" autocomplete="off" />
+                                    <select id="status_aktif" class="form-select">
+                                        <option value="1">Aktif</option>
+                                        <option value="0">Tidak Aktif</option>
+                                    </select>
+                                    <label for="status_aktif">Status Dosen</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="gelar_depan" class="form-control" placeholder="Contoh: Dr." autocomplete="off" />
+                                    <label for="gelar_depan">Gelar Depan</label>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="nama" class="form-control" placeholder="Nama Tanpa Gelar" autocomplete="off" />
                                     <label for="nama">Nama Dosen</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                            <div class="col-12">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="text" id="gelar" class="form-control" placeholder="Gelar" autocomplete="off" />
-                                    <label for="gelar">Gelar</label>
+                                    <input type="text" id="gelar_belakang" class="form-control" placeholder="Contoh: S.Kom., M.Kom." autocomplete="off" />
+                                    <label for="gelar_belakang">Gelar Belakang</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                            <div class="col-12">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="email" id="email" class="form-control" placeholder="Email" autocomplete="off" />
-                                    <label for="email">Email</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
-                                <div class="form-floating form-floating-outline">       
-                                    <input type="text" id="keahlian_utama" class="form-control" placeholder="Keahlian Utama" autocomplete="off" />
-                                    <label for="keahlian_utama">Keahlian Utama</label>
+                                    <input type="text" id="homebase_prodi" class="form-control" placeholder="Contoh: S1 Sistem Informasi" autocomplete="off" />
+                                    <label for="homebase_prodi">Homebase Program Studi</label>
                                 </div>
                             </div>
                         </div>
@@ -141,32 +141,29 @@
                 type: "GET"
             },
             "columnDefs": [{
-                    "targets": 0, // #
-                    "width": "4%"
+                    "targets": 0,
+                    "width": "5%"
                 },
                 {
-                    "targets": 1, // NIDN
-                    "width": "11%"
+                    "targets": 1,
+                    "width": "14%"
                 },
                 {
-                    "targets": 2, // Dosen
-                    "width": "21%"
+                    "targets": 2,
+                    "width": "31%"
                 },
                 {
-                    "targets": 3, // Gelar
-                    "width": "12%"
+                    "targets": 3,
+                    "width": "24%"
                 },
                 {
-                    "targets": 4, // Email
-                    "width": "21%"
+                    "targets": 4,
+                    "width": "12%",
+                    "className": "text-center"
                 },
                 {
-                    "targets": 5, // Keahlian
-                    "width": "20%"
-                },
-                {
-                    "targets": 6, // Action
-                    "width": "11%",
+                    "targets": 5,
+                    "width": "14%",
                     "className": "text-center"
                 }
             ]
@@ -183,19 +180,27 @@
         }
         save_method = 'add';
         $('#form')[0].reset();
+        document.getElementById('status_aktif').value = '1';
         $('#modal').modal('show');
         $('#modal-title').text('Tambah Dosen');
     }
 
     function save() {
         let kode = document.getElementById('kode').value;
-        let nidn = document.getElementById('nidn').value;
-        let nama = document.getElementById('nama').value;
-        let gelar = document.getElementById('gelar').value;
-        let email = document.getElementById('email').value;
-        let keahlian = document.getElementById('keahlian_utama').value;
+        let nidn = document.getElementById('nidn').value.trim();
+        let gelar_depan = document.getElementById('gelar_depan').value.trim();
+        let nama = document.getElementById('nama').value.trim();
+        let gelar_belakang = document.getElementById('gelar_belakang').value.trim();
+        let homebase_prodi = document.getElementById('homebase_prodi').value.trim();
+        let status_aktif = document.getElementById('status_aktif').value;
 
-        if (nama === '') {
+        if (nidn === '') {
+            iziToast.warning({
+                title: 'Info',
+                message: "NIDN / NIK tidak boleh kosong",
+                position: 'topRight'
+            });
+        } else if (nama === '') {
             iziToast.warning({
                 title: 'Info',
                 message: "Nama dosen tidak boleh kosong",
@@ -205,20 +210,18 @@
             $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Loading...');
             $('#btnSave').attr('disabled', true);
 
-            var url = "";
-            if (save_method === 'add') {
-                url = "{{ url('dosen/ajax-add') }}";
-            } else {
-                url = "{{ url('dosen/ajax-edit') }}";
-            }
+            let url = (save_method === 'add') ?
+                "{{ url('dosen/ajax-add') }}" :
+                "{{ url('dosen/ajax-edit') }}";
 
             let form_data = new FormData();
             form_data.append('kode', kode);
             form_data.append('nidn', nidn);
+            form_data.append('gelar_depan', gelar_depan);
             form_data.append('nama', nama);
-            form_data.append('gelar', gelar);
-            form_data.append('email', email);
-            form_data.append('keahlian', keahlian);
+            form_data.append('gelar_belakang', gelar_belakang);
+            form_data.append('homebase_prodi', homebase_prodi);
+            form_data.append('status_aktif', status_aktif);
 
             $.ajax({
                 url: url,
@@ -233,22 +236,21 @@
                 },
                 success: function(response, status, xhr) {
                     let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Save');
                     $('#btnSave').attr('disabled', false);
 
                     if (response.status == "Data tersimpan") {
-
                         iziToast.success({
                             title: 'Info',
                             message: response.status,
                             position: 'topRight'
                         });
-
                         reload();
                         $('#modal').modal('hide');
-
                     } else {
                         iziToast.info({
                             title: 'Info',
@@ -257,9 +259,11 @@
                         });
                     }
                 },
-                error: function(response, status, xhr) {
-                    let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                error: function(jqXHR, textStatus, errorThrown) {
+                    let csrfToken = jqXHR.getResponseHeader('X-CSRF-TOKEN');
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     iziToast.error({
                         title: 'Error',
@@ -280,7 +284,7 @@
             icon: 'fas fa-question',
             title: 'Konfirmasi',
             message: 'Apakah yakin menghapus dosen ' + nama + ' ?',
-            position: 'center', // bottomRight, bottomLeft, topRight, topLeft, topCenter, bottomCenter
+            position: 'center',
             progressBarColor: 'rgb(0, 255, 184)',
             buttons: [
                 [
@@ -342,7 +346,7 @@
         save_method = 'update';
         $('#form')[0].reset();
         $('#modal').modal('show');
-        $('#modal-title').text('Ganti Dosen');
+        $('#modal-title').text('Edit Dosen');
 
         $.ajax({
             url: "{{ url('dosen/show') }}",
@@ -352,12 +356,13 @@
             },
             dataType: "JSON",
             success: function(response) {
-                document.getElementById('kode').value = response.id_dosen;
+                document.getElementById('kode').value = response.id_dim_dosen;
+                document.getElementById('nidn').value = response.nidn_nik;
+                document.getElementById('gelar_depan').value = response.gelar_depan ?? '';
                 document.getElementById('nama').value = response.nama_dosen;
-                document.getElementById('nidn').value = response.nidn;
-                document.getElementById('gelar').value = response.gelar;
-                document.getElementById('email').value = response.email;
-                document.getElementById('keahlian_utama').value = response.keahlian_utama;
+                document.getElementById('gelar_belakang').value = response.gelar_belakang ?? '';
+                document.getElementById('homebase_prodi').value = response.homebase_prodi ?? '';
+                document.getElementById('status_aktif').value = response.status_aktif ? '1' : '0';
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 iziToast.error({

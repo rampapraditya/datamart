@@ -16,7 +16,7 @@
                 <div class="dt-container dt-bootstrap5 dt-empty-footer">
                     <div class="row card-header mx-0 px-2">
                         <div class="d-md-flex justify-content-between align-items-center dt-layout-start col-md-auto me-auto">
-                            <h5 class="card-title mb-0">Program Studi</h5>
+                            <h5 class="card-title mb-0">Dimensi Program Studi</h5>
                         </div>
                         <div class="d-md-flex justify-content-between align-items-center dt-layout-end col-md-auto ms-auto">
                             <div class="dt-buttons d-flex flex-wrap gap-2">
@@ -46,9 +46,10 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 5%;">#</th>
-                                        <th style="width: 15%;">Kode</th>
-                                        <th style="width: 25%;">Program Studi</th>
-                                        <th style="width: 25%;">Fakultas</th>
+                                        <th style="width: 12%;">Kode Prodi</th>
+                                        <th style="width: 28%;">Program Studi</th>
+                                        <th style="width: 10%;">Jenjang</th>
+                                        <th style="width: 30%;">Fakultas</th>
                                         <th style="text-align: center; width: 15%;">Action</th>
                                     </tr>
                                 </thead>
@@ -62,6 +63,7 @@
         </div>
     </div>
 
+    <!-- Modal Form -->
     <div class="modal fade" id="modal" tabindex="-1">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -72,11 +74,34 @@
                 <div class="modal-body">
                     <form id="form">
                         <input type="hidden" id="kode" autocomplete="off" readonly>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="text" id="nama" class="form-control" placeholder="Nama Program Studi" autocomplete="off" />
-                                    <label for="nama">Program Studi</label>
+                                    <input type="text" id="kode_prodi" class="form-control" placeholder="Contoh: 41010" autocomplete="off" />
+                                    <label for="kode_prodi">Kode Prodi</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating form-floating-outline">
+                                    <select id="jenjang" class="form-select">
+                                        <option value="S1">S1</option>
+                                        <option value="D3">D3</option>
+                                        <option value="D4">D4</option>
+                                        <option value="S2">S2</option>
+                                    </select>
+                                    <label for="jenjang">Jenjang</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="nama_prodi" class="form-control" placeholder="Contoh: S1 Sistem Informasi" autocomplete="off" />
+                                    <label for="nama_prodi">Nama Program Studi</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="fakultas" class="form-control" placeholder="Contoh: Fakultas Teknologi dan Informatika" autocomplete="off" />
+                                    <label for="fakultas">Fakultas</label>
                                 </div>
                             </div>
                         </div>
@@ -91,7 +116,6 @@
             </div>
         </div>
     </div>
-
 </div>
 
 <script type="text/javascript">
@@ -112,18 +136,23 @@
                 },
                 {
                     "targets": 1,
-                    "width": "15%"
+                    "width": "12%"
                 },
                 {
                     "targets": 2,
-                    "width": "25%"
+                    "width": "28%"
                 },
                 {
                     "targets": 3,
-                    "width": "25%"
+                    "width": "10%",
+                    "className": "text-center"
                 },
                 {
                     "targets": 4,
+                    "width": "30%"
+                },
+                {
+                    "targets": 5,
                     "width": "15%",
                     "className": "text-center"
                 }
@@ -142,33 +171,48 @@
         save_method = 'add';
         $('#form')[0].reset();
         $('#modal').modal('show');
-        $('#modal-title').text('Tambah Akses');
+        $('#modal-title').text('Tambah Program Studi');
     }
 
     function save() {
         let kode = document.getElementById('kode').value;
-        let nama = document.getElementById('nama').value;
+        let kode_prodi = document.getElementById('kode_prodi').value.trim();
+        let nama_prodi = document.getElementById('nama_prodi').value.trim();
+        let jenjang = document.getElementById('jenjang').value;
+        let fakultas = document.getElementById('fakultas').value.trim();
 
-        if (nama === '') {
+        if (kode_prodi === '') {
             iziToast.warning({
                 title: 'Info',
-                message: "Nama akses tidak boleh kosong",
+                message: "Kode prodi tidak boleh kosong",
+                position: 'topRight'
+            });
+        } else if (nama_prodi === '') {
+            iziToast.warning({
+                title: 'Info',
+                message: "Nama program studi tidak boleh kosong",
+                position: 'topRight'
+            });
+        } else if (fakultas === '') {
+            iziToast.warning({
+                title: 'Info',
+                message: "Fakultas tidak boleh kosong",
                 position: 'topRight'
             });
         } else {
             $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Loading...');
             $('#btnSave').attr('disabled', true);
 
-            var url = "";
-            if (save_method === 'add') {
-                url = "{{ url('akses/ajax-add') }}";
-            } else {
-                url = "{{ url('akses/ajax-edit') }}";
-            }
+            let url = (save_method === 'add') ?
+                "{{ url('program-studi/ajax-add') }}" :
+                "{{ url('program-studi/ajax-edit') }}";
 
             let form_data = new FormData();
             form_data.append('kode', kode);
-            form_data.append('nama', nama);
+            form_data.append('kode_prodi', kode_prodi);
+            form_data.append('nama_prodi', nama_prodi);
+            form_data.append('jenjang', jenjang);
+            form_data.append('fakultas', fakultas);
 
             $.ajax({
                 url: url,
@@ -183,22 +227,21 @@
                 },
                 success: function(response, status, xhr) {
                     let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Save');
                     $('#btnSave').attr('disabled', false);
 
                     if (response.status == "Data tersimpan") {
-
                         iziToast.success({
                             title: 'Info',
                             message: response.status,
                             position: 'topRight'
                         });
-
                         reload();
                         $('#modal').modal('hide');
-
                     } else {
                         iziToast.info({
                             title: 'Info',
@@ -207,9 +250,11 @@
                         });
                     }
                 },
-                error: function(response, status, xhr) {
-                    let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                error: function(jqXHR, textStatus, errorThrown) {
+                    let csrfToken = jqXHR.getResponseHeader('X-CSRF-TOKEN');
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     iziToast.error({
                         title: 'Error',
@@ -229,8 +274,8 @@
             color: 'dark',
             icon: 'fas fa-question',
             title: 'Konfirmasi',
-            message: 'Apakah yakin menghapus akses ' + nama + ' ?',
-            position: 'center', // bottomRight, bottomLeft, topRight, topLeft, topCenter, bottomCenter
+            message: 'Apakah yakin menghapus program studi ' + nama + ' ?',
+            position: 'center',
             progressBarColor: 'rgb(0, 255, 184)',
             buttons: [
                 [
@@ -241,7 +286,7 @@
                         }, toast);
 
                         $.ajax({
-                            url: "{{ url('akses/hapus') }}",
+                            url: "{{ url('program-studi/hapus') }}",
                             type: "GET",
                             data: {
                                 id: id
@@ -292,18 +337,21 @@
         save_method = 'update';
         $('#form')[0].reset();
         $('#modal').modal('show');
-        $('#modal-title').text('Ganti Akses');
+        $('#modal-title').text('Edit Program Studi');
 
         $.ajax({
-            url: "{{ url('akses/show') }}",
+            url: "{{ url('program-studi/show') }}",
             type: "GET",
             data: {
                 id: id
             },
             dataType: "JSON",
             success: function(response) {
-                document.getElementById('kode').value = response.idakses;
-                document.getElementById('nama').value = response.namaakses;
+                document.getElementById('kode').value = response.id_dim_prodi;
+                document.getElementById('kode_prodi').value = response.kode_prodi;
+                document.getElementById('nama_prodi').value = response.nama_prodi;
+                document.getElementById('jenjang').value = response.jenjang;
+                document.getElementById('fakultas').value = response.fakultas;
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 iziToast.error({
@@ -315,4 +363,5 @@
         });
     }
 </script>
+
 @endsection

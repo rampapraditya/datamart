@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Users;
-use App\Models\Identitas;
-use App\Models\Mdosen;
+use App\Models\User;
+use App\Models\AppSetting;
+use App\Models\DimDosen;
 
 class Dosen extends Controller
 {
@@ -15,56 +15,40 @@ class Dosen extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        // 2. Ambil data menu aktif
-        $data['menu'] = $request->segment(1);
-
-        // 3. Ambil data nama dan akses langsung dari session login
+        $data['menu']  = $request->segment(1);
         $data['nama']  = session()->get('nama');
         $data['akses'] = session()->get('namaakses');
 
-        // 4. Mengambil Foto Profil Asli Pengguna dari database
-        $user = Users::find(session()->get('idusers'));
+        $user = User::find(session()->get('idusers'));
         if ($user) {
             $foto = asset('img/def.png');
-            if ($user && !empty($user->foto) && file_exists(public_path('uploads/' . $user->foto))) {
-                $foto = asset('uploads/' . $user->foto);
+            if (!empty($user->foto_profil) && file_exists(public_path($user->foto_profil))) {
+                $foto = asset($user->foto_profil);
             }
-            $data['foto'] = $foto;
-            $data['namauser'] = $user->nama;
+            $data['foto']       = $foto;
+            $data['namauser']   = $user->name;
             $data['emailusers'] = $user->email;
         } else {
-            $data['foto'] = asset('img/def.png');
-            $data['namauser'] = '';
+            $data['foto']       = asset('img/def.png');
+            $data['namauser']   = '';
             $data['emailusers'] = '';
         }
 
-        // 5. Mengambil Nama Aplikasi & Logo Aplikasi dari tabel 'identitas'
-        $identitas = Identitas::first();
-        if ($identitas) {
+        $setting = AppSetting::first();
+        if ($setting) {
             $logo = asset('img/def.png');
-            if (!empty($identitas->logo) && file_exists(public_path('uploads/' . $identitas->logo))) {
-                $logo = asset('uploads/' . $identitas->logo);
+            if (!empty($setting->logo_path) && file_exists(public_path($setting->logo_path))) {
+                $logo = asset($setting->logo_path);
             }
-
-            $data['appname']    = $identitas->namaapp;
-            $data['email']      = $identitas->email;
-            $data['organisasi'] = $identitas->organisasi;
-            $data['tlp']        = $identitas->tlp;
-            $data['alamat']     = $identitas->alamat;
-            $data['kdpos']      = $identitas->kdpos;
+            $data['appname']    = $setting->app_name;
+            $data['organisasi'] = $setting->instansi;
             $data['logo']       = $logo;
         } else {
-            // Fallback jika database kosong
-            $data['appname']    = "Data Mart";
-            $data['email']      = "";
-            $data['organisasi'] = "";
-            $data['tlp']        = "";
-            $data['alamat']     = "";
-            $data['kdpos']      = "";
+            $data['appname']    = "Data Mart P3KM";
+            $data['organisasi'] = "Universitas Dinamika";
             $data['logo']       = asset('img/def.png');
         }
 
-        // 6. Tampilkan halaman
         return view('dosen.index', $data);
     }
 
@@ -74,24 +58,27 @@ class Dosen extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $list = Mdosen::orderBy('created_at', 'asc')->get();
+        $list = DimDosen::orderBy('nama_dosen', 'asc')->get();
 
         $data = [];
         $no = 1;
 
         foreach ($list as $row) {
+            $statusBadge = $row->status_aktif
+                ? '<span class="badge bg-label-success">Aktif</span>'
+                : '<span class="badge bg-label-secondary">Tidak Aktif</span>';
+
             $val = [];
             $val[] = $no;
-            $val[] = $row->nidn;
-            $val[] = $row->nama_dosen;
-            $val[] = $row->gelar;
-            $val[] = $row->email;
-            $val[] = $row->keahlian_utama;
+            $val[] = $row->nidn_nik;
+            $val[] = $row->nama_lengkap_gelar;
+            $val[] = $row->homebase_prodi ?? '-';
+            $val[] = $statusBadge;
             $val[] = '<div class="d-flex align-items-center justify-content-center gap-2">
-                        <button onclick="ganti(\'' . $row->id_dosen . '\')" class="btn btn-sm btn-text-warning rounded-pill btn-icon item-edit" title="Edit">
+                        <button onclick="ganti(\'' . $row->id_dim_dosen . '\')" class="btn btn-sm btn-text-warning rounded-pill btn-icon item-edit" title="Edit">
                             <i class="icon-base ri ri-edit-box-line icon-22px"></i>
                         </button>
-                        <button onclick="hapus(\'' . $row->id_dosen . '\', \'' . $row->nama_dosen . '\')" class="btn btn-sm btn-text-danger rounded-pill btn-icon item-delete" title="Delete">
+                        <button onclick="hapus(\'' . $row->id_dim_dosen . '\', \'' . addslashes($row->nama_lengkap_gelar) . '\')" class="btn btn-sm btn-text-danger rounded-pill btn-icon item-delete" title="Delete">
                             <i class="icon-base ri ri-delete-bin-line icon-22px"></i>
                         </button>
                     </div>';
@@ -109,17 +96,25 @@ class Dosen extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $simpan = Mdosen::create([
-            'nama_dosen' => strip_tags($request->input('nama')),
-            'nidn' => strip_tags($request->input('nidn')),
-            'gelar' => strip_tags($request->input('gelar')),
-            'email' => strip_tags($request->input('email')),
-            'keahlian_utama' => strip_tags($request->input('keahlian')),
+        $gelarDepan    = trim(strip_tags($request->input('gelar_depan', '')));
+        $namaDosen     = trim(strip_tags($request->input('nama')));
+        $gelarBelakang = trim(strip_tags($request->input('gelar_belakang', $request->input('gelar', ''))));
+
+        $namaLengkap = trim(($gelarDepan ? $gelarDepan . ' ' : '') . $namaDosen . ($gelarBelakang ? ', ' . $gelarBelakang : ''));
+
+        $simpan = DimDosen::create([
+            'nidn_nik'           => strip_tags($request->input('nidn')),
+            'nama_dosen'         => $namaDosen,
+            'gelar_depan'        => $gelarDepan ?: null,
+            'gelar_belakang'     => $gelarBelakang ?: null,
+            'nama_lengkap_gelar' => $namaLengkap,
+            'homebase_prodi'     => strip_tags($request->input('homebase_prodi', $request->input('keahlian', ''))),
+            'status_aktif'       => $request->input('status_aktif', true),
         ]);
         $status = $simpan ? "Data tersimpan" : "Data gagal tersimpan";
 
         return response()->json(['status' => $status], 200)
-                         ->header('X-CSRF-TOKEN', csrf_token());
+            ->header('X-CSRF-TOKEN', csrf_token());
     }
 
     public function show(Request $request)
@@ -129,7 +124,7 @@ class Dosen extends Controller
         }
 
         $id = strip_tags($request->query('id'));
-        $data = Mdosen::find($id);
+        $data = DimDosen::find($id);
 
         return response()->json($data);
     }
@@ -141,15 +136,23 @@ class Dosen extends Controller
         }
 
         $id = strip_tags($request->input('kode'));
-        $dosen = Mdosen::find($id);
+        $dosen = DimDosen::find($id);
 
         if ($dosen) {
+            $gelarDepan    = trim(strip_tags($request->input('gelar_depan', '')));
+            $namaDosen     = trim(strip_tags($request->input('nama')));
+            $gelarBelakang = trim(strip_tags($request->input('gelar_belakang', $request->input('gelar', ''))));
+
+            $namaLengkap = trim(($gelarDepan ? $gelarDepan . ' ' : '') . $namaDosen . ($gelarBelakang ? ', ' . $gelarBelakang : ''));
+
             $update = $dosen->update([
-                'nama_dosen' => strip_tags($request->input('nama')),
-                'nidn' => strip_tags($request->input('nidn')),
-                'gelar' => strip_tags($request->input('gelar')),
-                'email' => strip_tags($request->input('email')),
-                'keahlian_utama' => strip_tags($request->input('keahlian'))
+                'nidn_nik'           => strip_tags($request->input('nidn')),
+                'nama_dosen'         => $namaDosen,
+                'gelar_depan'        => $gelarDepan ?: null,
+                'gelar_belakang'     => $gelarBelakang ?: null,
+                'nama_lengkap_gelar' => $namaLengkap,
+                'homebase_prodi'     => strip_tags($request->input('homebase_prodi', $request->input('keahlian', ''))),
+                'status_aktif'       => $request->has('status_aktif') ? (bool)$request->input('status_aktif') : $dosen->status_aktif,
             ]);
             $status = $update ? "Data tersimpan" : "Data gagal tersimpan";
         } else {
@@ -157,7 +160,7 @@ class Dosen extends Controller
         }
 
         return response()->json(['status' => $status], 200)
-                         ->header('X-CSRF-TOKEN', csrf_token());
+            ->header('X-CSRF-TOKEN', csrf_token());
     }
 
     public function hapus(Request $request)
@@ -167,16 +170,20 @@ class Dosen extends Controller
         }
 
         $id = $request->query('id');
-        $dosen = Mdosen::find($id);
+        $dosen = DimDosen::find($id);
 
         if ($dosen) {
-            $hapus = $dosen->delete();
-            $status = $hapus ? "Data terhapus" : "Data gagal terhapus";
+            try {
+                $hapus = $dosen->delete();
+                $status = $hapus ? "Data terhapus" : "Data gagal terhapus";
+            } catch (\Exception $e) {
+                $status = "Data gagal terhapus karena masih terhubung dengan Data Fakta Penelitian";
+            }
         } else {
             $status = "Data tidak ditemukan";
         }
 
         return response()->json(['status' => $status], 200)
-                         ->header('X-CSRF-TOKEN', csrf_token());
+            ->header('X-CSRF-TOKEN', csrf_token());
     }
 }

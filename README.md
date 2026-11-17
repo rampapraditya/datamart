@@ -1,4 +1,4 @@
-# Belajar Laravel (Proyek Pertama)
+# Data Mart
 
 Proyek ini adalah langkah awal pembelajaran framework Laravel menggunakan lingkungan pengembangan Windows dan WampServer (WAMP). Dokumen ini mencatat solusi instalasi serta dasar-dasar pembuatan fitur menggunakan struktur MVC (Route, Controller, View).
 

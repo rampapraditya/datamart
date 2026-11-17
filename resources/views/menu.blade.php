@@ -15,114 +15,126 @@
 
     <ul class="menu-inner py-1">
 
-        <!-- Dashboard: Aktif jika halaman utama (kosong) atau bernilai 'home' -->
-        <li class="menu-item {{ $menu == '' || $menu == 'home' ? 'active' : '' }}">
+        <!-- Dashboard Analisis -->
+        <li class="menu-item {{ $menu == '' || $menu == 'home' || $menu == 'dashboard' ? 'active' : '' }}">
             <a href="{{ url('home') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-home-smile-line"></i>
-                <div data-i18n="Dashboards">Dashboard</div>
+                <i class="menu-icon icon-base ri ri-pie-chart-2-line"></i>
+                <div data-i18n="Dashboard">Dashboard Analisis</div>
             </a>
         </li>
 
-        <!-- Setting: Aktif jika segment 1 berawalan 'setting' -->
-        <li class="menu-item {{ Str::startsWith($menu, 'setting') ? 'active' : '' }}">
-            <a href="{{ url('setting-account') }}" class="menu-link">
-                <i class="menu-icon icon-base ri ri-settings-4-line"></i>
-                <div data-i18n="Dashboards">Setting</div>
+        <!-- Laporan Akreditasi / P3KM -->
+        <li class="menu-item {{ $menu == 'laporan' ? 'active' : '' }}">
+            <a href="{{ url('laporan') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-file-chart-line"></i>
+                <div data-i18n="Laporan">Laporan Penelitian</div>
             </a>
         </li>
 
+        <!-- Header: Proses Bisnis ETL -->
         <li class="menu-header mt-7">
-            <span class="menu-header-text">Perguruan Tinggi</span>
+            <span class="menu-header-text">Integrasi Data (ETL)</span>
         </li>
 
-        <!-- Master PT Dropdown -->
-        <li class="menu-item {{ in_array($menu, ['akses', 'program-studi', 'dosen', 'mahasiswa']) ? 'active open' : '' }}">
+        <li class="menu-item {{ $menu == 'etl-upload' ? 'active' : '' }}">
+            <a href="{{ url('etl-upload') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-upload-cloud-2-line"></i>
+                <div data-i18n="Upload Data">Import Data Sumber</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ $menu == 'etl-proses' ? 'active' : '' }}">
+            <a href="{{ url('etl-proses') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-refresh-line"></i>
+                <div data-i18n="Proses ETL">Transformasi &amp; Load</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ $menu == 'etl-log' ? 'active' : '' }}">
+            <a href="{{ url('etl-log') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-history-line"></i>
+                <div data-i18n="Riwayat ETL">Riwayat Log ETL</div>
+            </a>
+        </li>
+
+        <!-- Header: Data Mart (Star Schema) -->
+        <li class="menu-header mt-7">
+            <span class="menu-header-text">Data Mart (Star Schema)</span>
+        </li>
+
+        <!-- Tabel Fakta -->
+        <li class="menu-item {{ $menu == 'fakta-penelitian' ? 'active' : '' }}">
+            <a href="{{ url('fakta-penelitian') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-database-2-line"></i>
+                <div data-i18n="Fakta Penelitian">Fakta Penelitian</div>
+            </a>
+        </li>
+
+        <!-- Master Dimensi Dropdown -->
+        <li class="menu-item {{ in_array($menu, ['program-studi', 'dosen', 'mahasiswa', 'jenis-penelitian', 'sumber-data', 'dimensi-waktu']) ? 'active open' : '' }}">
             <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base ri ri-layout-left-line"></i>
-                <div data-i18n="Account Settings">Master</div>
+                <i class="menu-icon icon-base ri ri-node-tree"></i>
+                <div data-i18n="Data Dimensi">Master</div>
             </a>
             <ul class="menu-sub">
-                <li class="menu-item {{ $menu == 'akses' ? 'active' : '' }}">
-                    <a href="{{ url('akses') }}" class="menu-link">
-                        <div data-i18n="akses">Akses</div>
-                    </a>
-                </li>
                 <li class="menu-item {{ $menu == 'program-studi' ? 'active' : '' }}">
                     <a href="{{ url('program-studi') }}" class="menu-link">
-                        <div data-i18n="program-studi">Program Studi</div>
+                        <div>Program Studi</div>
                     </a>
                 </li>
                 <li class="menu-item {{ $menu == 'dosen' ? 'active' : '' }}">
                     <a href="{{ url('dosen') }}" class="menu-link">
-                        <div data-i18n="dosen">Dosen</div>
+                        <div>Dosen</div>
                     </a>
                 </li>
                 <li class="menu-item {{ $menu == 'mahasiswa' ? 'active' : '' }}">
                     <a href="{{ url('mahasiswa') }}" class="menu-link">
-                        <div data-i18n="mahasiswa">Mahasiswa</div>
+                        <div>Mahasiswa</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ $menu == 'jenis-penelitian' ? 'active' : '' }}">
+                    <a href="{{ url('jenis-penelitian') }}" class="menu-link">
+                        <div>Jenis Penelitian</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ $menu == 'sumber-data' ? 'active' : '' }}">
+                    <a href="{{ url('sumber-data') }}" class="menu-link">
+                        <div>Sumber Data</div>
+                    </a>
+                </li>
+                <li class="menu-item {{ $menu == 'dimensi-waktu' ? 'active' : '' }}">
+                    <a href="{{ url('dimensi-waktu') }}" class="menu-link">
+                        <div>Waktu</div>
                     </a>
                 </li>
             </ul>
         </li>
 
-        <!-- Master Standart Dropdown -->
-        <!-- <li class="menu-item {{ in_array($menu, ['strategi', 'dokumen-terkait', 'referensi', 'istilah']) ? 'active open' : '' }}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base ri ri-table-alt-line"></i>
-                <div data-i18n="Account Settings">Master Standart</div>
-            </a>
-            <ul class="menu-sub">
-                <li class="menu-item {{ $menu == 'strategi' ? 'active' : '' }}">
-                    <a href="{{ url('strategi') }}" class="menu-link">
-                        <div data-i18n="PT">Strategi</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'dokumen-terkait' ? 'active' : '' }}">
-                    <a href="{{ url('dokumen-terkait') }}" class="menu-link">
-                        <div data-i18n="Visi">Dokumen Terkait</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'referensi' ? 'active' : '' }}">
-                    <a href="{{ url('referensi') }}" class="menu-link">
-                        <div data-i18n="Misi">Referensi</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'istilah' ? 'active' : '' }}">
-                    <a href="{{ url('istilah') }}" class="menu-link">
-                        <div data-i18n="Connections">Istilah</div>
-                    </a>
-                </li>
-            </ul>
-        </li> -->
+        <!-- Header: Evaluasi & Sistem -->
+        <li class="menu-header mt-7">
+            <span class="menu-header-text">Evaluasi &amp; Pengaturan</span>
+        </li>
 
-        <!-- <li class="menu-header mt-7">
-            <span class="menu-header-text">Siklus &amp; Akredikasi</span>
-        </li> -->
-
-        <!-- Aturan & Peraturan Dropdown -->
-        <!-- <li class="menu-header mt-7"><span class="menu-header-text">Aturan &amp; Peraturan</span></li>
-        <li class="menu-item {{ in_array($menu, ['bidang-spm', 'permen', 'standart']) ? 'active open' : '' }}">
-            <a href="javascript:void(0);" class="menu-link menu-toggle">
-                <i class="menu-icon icon-base ri ri-article-line"></i>
-                <div data-i18n="Account Settings">Documentation</div>
+        <li class="menu-item {{ $menu == 'kualitas-data' ? 'active' : '' }}">
+            <a href="{{ url('kualitas-data') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-shield-check-line"></i>
+                <div data-i18n="Kualitas Data">Uji Kualitas Data</div>
             </a>
-            <ul class="menu-sub">
-                <li class="menu-item {{ $menu == 'bidang-spm' ? 'active' : '' }}">
-                    <a href="{{ url('bidang-spm') }}" class="menu-link">
-                        <div data-i18n="permen">Bidang SPM</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'permen' ? 'active' : '' }}">
-                    <a href="{{ url('permen') }}" class="menu-link">
-                        <div data-i18n="permen">Peraturan &amp; Kategori</div>
-                    </a>
-                </li>
-                <li class="menu-item {{ $menu == 'standart' ? 'active' : '' }}">
-                    <a href="{{ url('standart') }}" class="menu-link">
-                        <div data-i18n="permen">Standart</div>
-                    </a>
-                </li>
-            </ul>
-        </li> -->
+        </li>
+
+        <li class="menu-item {{ $menu == 'akses' ? 'active' : '' }}">
+            <a href="{{ url('akses') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-user-settings-line"></i>
+                <div data-i18n="Akses">Hak Akses Pengguna</div>
+            </a>
+        </li>
+
+        <li class="menu-item {{ Str::startsWith($menu, 'setting') ? 'active' : '' }}">
+            <a href="{{ url('setting-account') }}" class="menu-link">
+                <i class="menu-icon icon-base ri ri-settings-4-line"></i>
+                <div data-i18n="Setting">Pengaturan</div>
+            </a>
+        </li>
+
     </ul>
 </aside>

@@ -45,14 +45,13 @@
                             <table id="tb" class="datatables-basic table table-bordered table-responsive dataTable dtr-column">
                                 <thead>
                                     <tr>
-                                        <th style="width: 4%;">#</th>
-                                        <th style="width: 12%;">NIM</th>
-                                        <th style="width: 16%;">Nama</th>
-                                        <th style="width: 11%;">Prodi</th>
-                                        <th style="width: 20%;">Email</th>
-                                        <th style="width: 13%;">No Telp</th>
-                                        <th style="width: 9%;">Status</th>
-                                        <th style="text-align: center; width: 15%;">Action</th>
+                                        <th style="width: 5%;">#</th>
+                                        <th style="width: 15%;">NIM</th>
+                                        <th style="width: 25%;">Nama Mahasiswa</th>
+                                        <th style="width: 22%;">Program Studi</th>
+                                        <th style="width: 10%; text-align: center;">Angkatan</th>
+                                        <th style="width: 11%; text-align: center;">Jenis Kelamin</th>
+                                        <th style="text-align: center; width: 12%;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -75,29 +74,31 @@
                 <div class="modal-body">
                     <form id="form">
                         <input type="hidden" id="kode" autocomplete="off" readonly>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-6">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="text" id="nim" class="form-control" placeholder="NIM" autocomplete="off" />
+                                    <input type="text" id="nim" class="form-control" placeholder="Contoh: 22410100076" autocomplete="off" />
                                     <label for="nim">NIM</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="number" id="angkatan" class="form-control" placeholder="Contoh: 2022" autocomplete="off" />
+                                    <label for="angkatan">Angkatan</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
                                 <div class="form-floating form-floating-outline">
                                     <input type="text" id="nama" class="form-control" placeholder="Nama Mahasiswa" autocomplete="off" />
                                     <label for="nama">Nama Mahasiswa</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                            <div class="col-md-7">
                                 <div class="form-floating form-floating-outline">
                                     <select id="program_studi" name="program_studi" class="form-select">
                                         <option value="">-- Pilih Program Studi --</option>
                                         @foreach ($prodi as $p)
-                                        <option value="{{ $p->id_program_studi }}">
+                                        <option value="{{ $p->kode_prodi }}">
                                             {{ $p->kode_prodi }} - {{ $p->nama_prodi }}
                                         </option>
                                         @endforeach
@@ -105,32 +106,14 @@
                                     <label for="program_studi">Program Studi</label>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                            <div class="col-md-5">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="email" id="email" class="form-control" placeholder="Email" autocomplete="off" />
-                                    <label for="email">Email</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
-                                <div class="form-floating form-floating-outline">
-                                    <input type="text" id="tlp" class="form-control" placeholder="No Telepon" autocomplete="off" />
-                                    <label for="tlp">No Telepon</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
-                                <div class="form-floating form-floating-outline">
-                                    <select id="status_akademik" name="status_akademik" class="form-select">
-                                        <option value="">-- Pilih Status Akademik --</option>
-                                        <option value="Aktif">Aktif</option>
-                                        <option value="Tidak Aktif">Tidak Aktif</option>
+                                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-select">
+                                        <option value="">-- Pilih --</option>
+                                        <option value="L">Laki-laki</option>
+                                        <option value="P">Perempuan</option>
                                     </select>
-                                    <label for="status_akademik">Status Akademik</label>
+                                    <label for="jenis_kelamin">Jenis Kelamin</label>
                                 </div>
                             </div>
                         </div>
@@ -161,39 +144,51 @@
                 type: "GET"
             },
             "columnDefs": [{
-                    "targets": 0, // #
-                    "width": "4%"
+                    "targets": 0,
+                    "width": "5%"
                 },
                 {
-                    "targets": 1, // NIM
-                    "width": "12%"
+                    "targets": 1,
+                    "width": "15%"
                 },
                 {
-                    "targets": 2, // Nama
-                    "width": "16%"
+                    "targets": 2,
+                    "width": "25%"
                 },
                 {
-                    "targets": 3, // Prodi
-                    "width": "11%"
+                    "targets": 3,
+                    "width": "22%"
                 },
                 {
-                    "targets": 4, // Email
-                    "width": "20%"
+                    "targets": 4,
+                    "width": "10%",
+                    "className": "text-center"
                 },
                 {
-                    "targets": 5, // No Telp
-                    "width": "13%"
+                    "targets": 5,
+                    "width": "11%",
+                    "className": "text-center"
                 },
                 {
-                    "targets": 6, // Status Akademik
-                    "width": "9%"
-                },
-                {
-                    "targets": 7, // Action
-                    "width": "15%",
+                    "targets": 6,
+                    "width": "12%",
                     "className": "text-center"
                 }
             ]
+        });
+
+        // Otomatis deteksi Angkatan & Kode Prodi dari NIM Undika (contoh: 22410100076)
+        $('#nim').on('input', function() {
+            let nimVal = $(this).val().trim();
+            if (nimVal.length >= 2 && !isNaN(nimVal.substring(0, 2))) {
+                document.getElementById('angkatan').value = '20' + nimVal.substring(0, 2);
+            }
+            if (nimVal.length >= 7) {
+                let kodeProdiNim = nimVal.substring(2, 7);
+                if ($("#program_studi option[value='" + kodeProdiNim + "']").length > 0) {
+                    document.getElementById('program_studi').value = kodeProdiNim;
+                }
+            }
         });
     });
 
@@ -208,17 +203,16 @@
         save_method = 'add';
         $('#form')[0].reset();
         $('#modal').modal('show');
-        $('#modal-title').text('Tambah Dosen');
+        $('#modal-title').text('Tambah Mahasiswa');
     }
 
     function save() {
         let kode = document.getElementById('kode').value;
-        let nim = document.getElementById('nim').value;
-        let nama = document.getElementById('nama').value;
+        let nim = document.getElementById('nim').value.trim();
+        let nama = document.getElementById('nama').value.trim();
         let program_studi = document.getElementById('program_studi').value;
-        let email = document.getElementById('email').value;
-        let tlp = document.getElementById('tlp').value;
-        let status_akademik = document.getElementById('status_akademik').value;
+        let angkatan = document.getElementById('angkatan').value.trim();
+        let jenis_kelamin = document.getElementById('jenis_kelamin').value;
 
         if (nim === '') {
             iziToast.warning({
@@ -238,25 +232,27 @@
                 message: "Program Studi tidak boleh kosong",
                 position: 'topRight'
             });
+        } else if (angkatan === '') {
+            iziToast.warning({
+                title: 'Info',
+                message: "Angkatan tidak boleh kosong",
+                position: 'topRight'
+            });
         } else {
             $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Loading...');
             $('#btnSave').attr('disabled', true);
 
-            var url = "";
-            if (save_method === 'add') {
-                url = "{{ url('mahasiswa/ajax-add') }}";
-            } else {
-                url = "{{ url('mahasiswa/ajax-edit') }}";
-            }
+            let url = (save_method === 'add') ?
+                "{{ url('mahasiswa/ajax-add') }}" :
+                "{{ url('mahasiswa/ajax-edit') }}";
 
             let form_data = new FormData();
             form_data.append('kode', kode);
             form_data.append('nim', nim);
             form_data.append('nama', nama);
             form_data.append('program_studi', program_studi);
-            form_data.append('email', email);
-            form_data.append('tlp', tlp);
-            form_data.append('status_akademik', status_akademik);
+            form_data.append('angkatan', angkatan);
+            form_data.append('jenis_kelamin', jenis_kelamin);
 
             $.ajax({
                 url: url,
@@ -271,22 +267,21 @@
                 },
                 success: function(response, status, xhr) {
                     let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Save');
                     $('#btnSave').attr('disabled', false);
 
                     if (response.status == "Data tersimpan") {
-
                         iziToast.success({
                             title: 'Info',
                             message: response.status,
                             position: 'topRight'
                         });
-
                         reload();
                         $('#modal').modal('hide');
-
                     } else {
                         iziToast.info({
                             title: 'Info',
@@ -295,9 +290,11 @@
                         });
                     }
                 },
-                error: function(response, status, xhr) {
-                    let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                error: function(jqXHR, textStatus, errorThrown) {
+                    let csrfToken = jqXHR.getResponseHeader('X-CSRF-TOKEN');
+                    if (csrfToken) {
+                        $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    }
 
                     iziToast.error({
                         title: 'Error',
@@ -318,7 +315,7 @@
             icon: 'fas fa-question',
             title: 'Konfirmasi',
             message: 'Apakah yakin menghapus mahasiswa ' + nama + ' ?',
-            position: 'center', // bottomRight, bottomLeft, topRight, topLeft, topCenter, bottomCenter
+            position: 'center',
             progressBarColor: 'rgb(0, 255, 184)',
             buttons: [
                 [
@@ -380,7 +377,7 @@
         save_method = 'update';
         $('#form')[0].reset();
         $('#modal').modal('show');
-        $('#modal-title').text('Ganti Mahasiswa');
+        $('#modal-title').text('Edit Mahasiswa');
 
         $.ajax({
             url: "{{ url('mahasiswa/show') }}",
@@ -390,13 +387,12 @@
             },
             dataType: "JSON",
             success: function(response) {
-                document.getElementById('kode').value = response.id_mahasiswa;
+                document.getElementById('kode').value = response.id_dim_mahasiswa;
                 document.getElementById('nim').value = response.nim;
                 document.getElementById('nama').value = response.nama_mahasiswa;
-                document.getElementById('program_studi').value = response.id_program_studi;
-                document.getElementById('email').value = response.email;
-                document.getElementById('tlp').value = response.no_telepon;
-                document.getElementById('status_akademik').value = response.status_akademik;
+                document.getElementById('program_studi').value = response.kode_prodi;
+                document.getElementById('angkatan').value = response.angkatan;
+                document.getElementById('jenis_kelamin').value = response.jenis_kelamin ?? '';
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 iziToast.error({

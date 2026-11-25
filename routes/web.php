@@ -45,7 +45,9 @@ Route::prefix('laporan')->group(function () {
 Route::prefix('etl-upload')->group(function () {
     Route::get('/', [Etlupload::class, 'index']);
     Route::get('/ajax-list', [Etlupload::class, 'ajaxlist']);
-    Route::post('/proses-upload', [Etlupload::class, 'prosesUpload']);
+    Route::post('/simpan', [Etlupload::class, 'simpan']);
+    Route::get('/edit', [Etlupload::class, 'edit']);
+    Route::post('/update', [Etlupload::class, 'update']);
     Route::get('/hapus', [Etlupload::class, 'hapus']);
 });
 

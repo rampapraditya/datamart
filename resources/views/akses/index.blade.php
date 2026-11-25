@@ -46,7 +46,9 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 5%;">#</th>
-                                        <th style="width: 80%;">Akses</th>
+                                        <th style="width: 15%;">Kode</th>
+                                        <th style="width: 25%;">Nama</th>
+                                        <th style="width: 40%;">Deskripsi</th>
                                         <th style="text-align: center; width: 15%;">Action</th>
                                     </tr>
                                 </thead>
@@ -110,10 +112,18 @@
                 },
                 {
                     "targets": 1,
-                    "width": "80%"
+                    "width": "15%"
                 },
                 {
                     "targets": 2,
+                    "width": "25%"
+                },
+                {
+                    "targets": 3,
+                    "width": "40%"
+                },
+                {
+                    "targets": 4,
                     "width": "15%",
                     "className": "text-center"
                 }

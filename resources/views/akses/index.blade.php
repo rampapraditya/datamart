@@ -36,6 +36,12 @@
                                         </span>
                                     </span>
                                 </button>
+                                <button class="btn btn-outline-primary waves-effect" type="button" onclick="modalUpload()">
+                                    <span class="d-flex align-items-center">
+                                        <i class="icon-base ri ri-file-excel-2-line icon-18px me-sm-1"></i>
+                                        <span class="d-none d-sm-inline-block">Import Excel</span>
+                                    </span>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -99,6 +105,45 @@
                         Close
                     </button>
                     <button id="btnSave" type="button" class="btn btn-primary" onclick="save()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-upload" tabindex="-1">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5>Import File Excel</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="form-upload">
+                        <div class="row g-3 mt-1">
+                            <div class="col-12">
+                                <div class="form-floating form-floating-outline">
+                                    <select id="upload_sumber" class="form-select">
+                                        <option value="kmhs">1. Kemahasiswaan (Kmhs)</option>
+                                        <option value="prodi">2. Program Studi (Prodi)</option>
+                                        <option value="ppta_proposal">3. PPTA - Proposal TA</option>
+                                        <option value="ppta_laporan">4. PPTA - Laporan Akhir TA</option>
+                                        <option value="ppkp">5. PPKP - Kerja Praktik</option>
+                                    </select>
+                                    <label for="upload_sumber">Sumber Data</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="file_excel">Pilih File Excel (.xlsx / .xls / .csv)</label>
+                                <input type="file" id="file_excel" class="form-control" accept=".xlsx,.xls,.csv" />
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button id="btnUpload" type="button" class="btn btn-primary" onclick="saveUpload()">
+                        <i class="icon-base ri ri-upload-2-line icon-18px me-1"></i> Upload
+                    </button>
                 </div>
             </div>
         </div>
@@ -334,6 +379,83 @@
                     message: "Error json " + errorThrown,
                     position: 'topRight'
                 });
+            }
+        });
+    }
+
+    function modalUpload() {
+        if (document.activeElement) document.activeElement.blur();
+        document.getElementById('form-upload').reset();
+        let activeFilter = document.getElementById('filter_sumber').value;
+        document.getElementById('upload_sumber').value = (activeFilter === 'semua' || activeFilter === '') ? 'kmhs' : activeFilter;
+        $('#modal-upload').modal('show');
+    }
+
+    function saveUpload() {
+        let sumber = document.getElementById('upload_sumber').value;
+        let fileInput = document.getElementById('file_excel');
+
+        if (fileInput.files.length === 0) {
+            iziToast.warning({
+                title: 'Info',
+                message: "Pilih file Excel terlebih dahulu",
+                position: 'topRight'
+            });
+            return;
+        }
+
+        $('#btnUpload').html('<i class="icon-base ri ri-loader-4-line icon-18px me-1"></i> Uploading...');
+        $('#btnUpload').attr('disabled', true);
+
+        let form_data = new FormData();
+        form_data.append('sumber_data', sumber);
+        form_data.append('file_excel', fileInput.files[0]);
+
+        $.ajax({
+            url: "{{ url('etl-upload/proses-upload') }}",
+            dataType: 'JSON',
+            cache: false,
+            contentType: false,
+            processData: false,
+            data: form_data,
+            type: 'POST',
+            beforeSend: function(xhr) {
+                xhr.setRequestHeader('X-CSRF-TOKEN', $('meta[name="csrf-token"]').attr('content'));
+            },
+            success: function(response, status, xhr) {
+                let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
+                if (csrfToken) $('meta[name="csrf-token"]').attr('content', csrfToken);
+
+                $('#btnUpload').html('<i class="icon-base ri ri-upload-2-line icon-18px me-1"></i> Upload');
+                $('#btnUpload').attr('disabled', false);
+
+                if (response.status === "Data tersimpan") {
+                    iziToast.success({
+                        title: 'Info',
+                        message: response.message,
+                        position: 'topRight'
+                    });
+                    reload();
+                    $('#modal-upload').modal('hide');
+                } else {
+                    iziToast.info({
+                        title: 'Info',
+                        message: response.message,
+                        position: 'topRight'
+                    });
+                }
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                let csrfToken = jqXHR.getResponseHeader('X-CSRF-TOKEN');
+                if (csrfToken) $('meta[name="csrf-token"]').attr('content', csrfToken);
+
+                iziToast.error({
+                    title: 'Error',
+                    message: jqXHR.responseJSON?.message || "Error json " + errorThrown,
+                    position: 'topRight'
+                });
+                $('#btnUpload').html('<i class="icon-base ri ri-upload-2-line icon-18px me-1"></i> Upload');
+                $('#btnUpload').attr('disabled', false);
             }
         });
     }

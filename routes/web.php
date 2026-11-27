@@ -49,6 +49,7 @@ Route::prefix('etl-upload')->group(function () {
     Route::get('/edit', [Etlupload::class, 'edit']);
     Route::post('/update', [Etlupload::class, 'update']);
     Route::get('/hapus', [Etlupload::class, 'hapus']);
+    Route::post('/proses-upload', [Etlupload::class, 'prosesUpload']);
 });
 
 Route::prefix('etl-proses')->group(function () {

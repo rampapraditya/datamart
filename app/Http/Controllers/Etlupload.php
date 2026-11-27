@@ -319,4 +319,122 @@ class Etlupload extends Controller
             return response()->json(['status' => 'Gagal hapus: ' . $e->getMessage()], 500);
         }
     }
+
+    public function prosesUpload(Request $request)
+    {
+        if (!session()->has('logged_admin') || session()->get('logged_admin') !== true) {
+            return response()->json(['status' => 'Unauthorized'], 401);
+        }
+
+        $request->validate([
+            'sumber_data' => 'required',
+            'file_excel'  => 'required|mimes:xlsx,xls,csv|max:5120',
+        ]);
+
+        try {
+            $sumber = $request->sumber_data;
+            $file = $request->file('file_excel');
+            $spreadsheet = IOFactory::load($file->getPathname());
+            $rows = $spreadsheet->getActiveSheet()->toArray();
+
+            // Lewati baris header Excel (baris pertama)
+            array_shift($rows);
+
+            $batchId = (string) Str::uuid();
+            $jumlah = 0;
+
+            DB::beginTransaction();
+
+            foreach ($rows as $row) {
+                // Lewati baris yang kosong semua selnya
+                if (empty(array_filter($row))) continue;
+
+                if ($sumber === 'kmhs') {
+                    // Urutan kolom: [0]No, [1]Nama Kegiatan, [2]Tgl, [3]Penyelenggara, [4]Prestasi, [5]Jenis, [6]Skala, [7]Nama&NIM, [8]Prodi
+                    Kemahasiswaan::create([
+                        'batch_id'       => $batchId,
+                        'nama_kegiatan'  => $row[1] ?? null,
+                        'tgl_kegiatan'   => $row[2] ?? null,
+                        'penyelenggara'  => $row[3] ?? null,
+                        'prestasi'       => $row[4] ?? null,
+                        'jenis_prestasi' => $row[5] ?? null,
+                        'skala'          => $row[6] ?? null,
+                        'peserta'        => $row[7] ?? null,
+                        'prodi'          => $row[8] ?? null,
+                        'status_etl'     => 'pending',
+                    ]);
+                } elseif ($sumber === 'prodi') {
+                    // Urutan kolom: [0]Tahun, [1]Nama Dosen, [2]Keanggotaan, [3]Judul, [4]Jenis, [5]Detail Jurnal, [6]Sumber Dana, [7]Jumlah Dana, [8]Nama Mhs
+                    Prodi::create([
+                        'batch_id'           => $batchId,
+                        'tahun_publikasi'    => $row[0] ?? null,
+                        'nama_dosen'         => $row[1] ?? null,
+                        'status_keanggotaan' => $row[2] ?? null,
+                        'judul_publikasi'    => $row[3] ?? null,
+                        'jenis_publikasi'    => $row[4] ?? null,
+                        'detail_jurnal'      => $row[5] ?? null,
+                        'sumber_dana'        => $row[6] ?? null,
+                        'jumlah_dana'        => $row[7] ?? null,
+                        'nama_mahasiswa'     => $row[8] ?? null,
+                        'status_etl'         => 'pending',
+                    ]);
+                } elseif ($sumber === 'ppta_proposal') {
+                    // Urutan kolom: [0]NIM, [1]Nama, [2]Judul, [3]File
+                    Ppta::create([
+                        'batch_id'      => $batchId,
+                        'tahap'         => 'proposal',
+                        'nim'           => $row[0] ?? null,
+                        'nama'          => $row[1] ?? null,
+                        'judul'         => $row[2] ?? null,
+                        'file_proposal' => $row[3] ?? null,
+                        'status_etl'    => 'pending',
+                    ]);
+                } elseif ($sumber === 'ppta_laporan') {
+                    // Urutan kolom: [0]NIM, [1]Nama, [2]Judul, [3]Judul Inggris, [4]Bimbingan, [5]Lap TA, [6]Jurnal, [7]Seminar, [8]Poster, [9]Originalitas, [10]Upload Jurnal, [11]Keaslian
+                    Ppta::create([
+                        'batch_id'            => $batchId,
+                        'tahap'               => 'laporan',
+                        'nim'                 => $row[0] ?? null,
+                        'nama'                => $row[1] ?? null,
+                        'judul'               => $row[2] ?? null,
+                        'judul_inggris'       => $row[3] ?? null,
+                        'bukti_bimbingan'     => $row[4] ?? null,
+                        'file_laporan_ta'     => $row[5] ?? null,
+                        'file_jurnal'         => $row[6] ?? null,
+                        'bukti_seminar'       => $row[7] ?? null,
+                        'poster_ta'           => $row[8] ?? null,
+                        'bukti_originalitas'  => $row[9] ?? null,
+                        'bukti_upload_jurnal' => $row[10] ?? null,
+                        'pernyataan_keaslian' => $row[11] ?? null,
+                        'status_etl'          => 'pending',
+                    ]);
+                } elseif ($sumber === 'ppkp') {
+                    // Urutan kolom: [0]NIM, [1]Nama, [2]Judul, [3]Tempat KP, [4]Pembimbing, [5]File
+                    Ppkp::create([
+                        'batch_id'        => $batchId,
+                        'nim'             => $row[0] ?? null,
+                        'nama'            => $row[1] ?? null,
+                        'judul'           => $row[2] ?? null,
+                        'tempat_kp'       => $row[3] ?? null,
+                        'pembimbing'      => $row[4] ?? null,
+                        'file_laporan_kp' => $row[5] ?? null,
+                        'status_etl'      => 'pending',
+                    ]);
+                }
+                $jumlah++;
+            }
+
+            DB::commit();
+            return response()->json([
+                'status'  => 'Data tersimpan',
+                'message' => "Berhasil import {$jumlah} baris data dari Excel"
+            ], 200)->header('X-CSRF-TOKEN', csrf_token());
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status'  => 'Error',
+                'message' => 'Gagal import: ' . $e->getMessage()
+            ], 500)->header('X-CSRF-TOKEN', csrf_token());
+        }
+    }
 }

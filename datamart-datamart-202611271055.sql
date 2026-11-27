@@ -2,12 +2,12 @@
 -- PostgreSQL database dump
 --
 
-\restrict 7aeN8F4icfmIfo3DxySTbq8hGnRQqbKwgbL7mXhdYgpriHZ9YHGjoJeaty9yasc
+\restrict rFzlAFqI99288jZd1nTEdKugRd79QAHJVouQvdjqMQewgcltWAyLS4pCy7hnkcm
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
 
--- Started on 2026-11-17 14:07:50
+-- Started on 2026-11-27 10:55:14
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -23,7 +23,7 @@ SET row_security = off;
 
 DROP DATABASE datamart;
 --
--- TOC entry 5258 (class 1262 OID 16388)
+-- TOC entry 5246 (class 1262 OID 16388)
 -- Name: datamart; Type: DATABASE; Schema: -; Owner: postgres
 --
 
@@ -32,9 +32,9 @@ CREATE DATABASE datamart WITH TEMPLATE = template0 ENCODING = 'UTF8' LOCALE_PROV
 
 ALTER DATABASE datamart OWNER TO postgres;
 
-\unrestrict 7aeN8F4icfmIfo3DxySTbq8hGnRQqbKwgbL7mXhdYgpriHZ9YHGjoJeaty9yasc
+\unrestrict rFzlAFqI99288jZd1nTEdKugRd79QAHJVouQvdjqMQewgcltWAyLS4pCy7hnkcm
 \connect datamart
-\restrict 7aeN8F4icfmIfo3DxySTbq8hGnRQqbKwgbL7mXhdYgpriHZ9YHGjoJeaty9yasc
+\restrict rFzlAFqI99288jZd1nTEdKugRd79QAHJVouQvdjqMQewgcltWAyLS4pCy7hnkcm
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -59,7 +59,7 @@ SET row_security = off;
 ALTER SCHEMA public OWNER TO postgres;
 
 --
--- TOC entry 5259 (class 0 OID 0)
+-- TOC entry 5247 (class 0 OID 0)
 -- Dependencies: 5
 -- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: postgres
 --
@@ -90,7 +90,7 @@ CREATE TABLE public.app_settings (
 ALTER TABLE public.app_settings OWNER TO postgres;
 
 --
--- TOC entry 236 (class 1259 OID 24952)
+-- TOC entry 232 (class 1259 OID 24952)
 -- Name: data_quality_details; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -109,7 +109,7 @@ CREATE TABLE public.data_quality_details (
 ALTER TABLE public.data_quality_details OWNER TO postgres;
 
 --
--- TOC entry 235 (class 1259 OID 24921)
+-- TOC entry 231 (class 1259 OID 24921)
 -- Name: data_quality_tests; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -134,7 +134,7 @@ CREATE TABLE public.data_quality_tests (
 ALTER TABLE public.data_quality_tests OWNER TO postgres;
 
 --
--- TOC entry 231 (class 1259 OID 24800)
+-- TOC entry 227 (class 1259 OID 24800)
 -- Name: dim_dosen; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -155,7 +155,7 @@ CREATE TABLE public.dim_dosen (
 ALTER TABLE public.dim_dosen OWNER TO postgres;
 
 --
--- TOC entry 229 (class 1259 OID 24771)
+-- TOC entry 225 (class 1259 OID 24771)
 -- Name: dim_jenis_penelitian; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -173,7 +173,7 @@ CREATE TABLE public.dim_jenis_penelitian (
 ALTER TABLE public.dim_jenis_penelitian OWNER TO postgres;
 
 --
--- TOC entry 232 (class 1259 OID 24817)
+-- TOC entry 228 (class 1259 OID 24817)
 -- Name: dim_mahasiswa; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -192,7 +192,7 @@ CREATE TABLE public.dim_mahasiswa (
 ALTER TABLE public.dim_mahasiswa OWNER TO postgres;
 
 --
--- TOC entry 230 (class 1259 OID 24785)
+-- TOC entry 226 (class 1259 OID 24785)
 -- Name: dim_program_studi; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -210,7 +210,7 @@ CREATE TABLE public.dim_program_studi (
 ALTER TABLE public.dim_program_studi OWNER TO postgres;
 
 --
--- TOC entry 228 (class 1259 OID 24755)
+-- TOC entry 224 (class 1259 OID 24755)
 -- Name: dim_sumber_data; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -228,7 +228,7 @@ CREATE TABLE public.dim_sumber_data (
 ALTER TABLE public.dim_sumber_data OWNER TO postgres;
 
 --
--- TOC entry 227 (class 1259 OID 24736)
+-- TOC entry 223 (class 1259 OID 24736)
 -- Name: dim_waktu; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -271,7 +271,7 @@ CREATE TABLE public.etl_batches (
 ALTER TABLE public.etl_batches OWNER TO postgres;
 
 --
--- TOC entry 234 (class 1259 OID 24899)
+-- TOC entry 230 (class 1259 OID 24899)
 -- Name: etl_logs; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -293,7 +293,7 @@ CREATE TABLE public.etl_logs (
 ALTER TABLE public.etl_logs OWNER TO postgres;
 
 --
--- TOC entry 233 (class 1259 OID 24831)
+-- TOC entry 229 (class 1259 OID 24831)
 -- Name: fact_penelitian_mahasiswa; Type: TABLE; Schema: public; Owner: postgres
 --
 
@@ -322,6 +322,111 @@ CREATE TABLE public.fact_penelitian_mahasiswa (
 ALTER TABLE public.fact_penelitian_mahasiswa OWNER TO postgres;
 
 --
+-- TOC entry 233 (class 1259 OID 32772)
+-- Name: kemahasiswaan; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.kemahasiswaan (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    batch_id uuid,
+    nama_kegiatan character varying(255),
+    tgl_kegiatan character varying(100),
+    penyelenggara character varying(255),
+    prestasi character varying(100),
+    jenis_prestasi character varying(100),
+    skala character varying(100),
+    peserta character varying(255),
+    prodi character varying(100),
+    status_etl character varying(20) DEFAULT 'pending'::character varying,
+    catatan_error text,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
+);
+
+
+ALTER TABLE public.kemahasiswaan OWNER TO postgres;
+
+--
+-- TOC entry 236 (class 1259 OID 32803)
+-- Name: ppkp; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ppkp (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    batch_id uuid,
+    nim character varying(50),
+    nama character varying(255),
+    judul text,
+    tempat_kp character varying(255),
+    pembimbing character varying(255),
+    file_laporan_kp character varying(255),
+    status_etl character varying(20) DEFAULT 'pending'::character varying,
+    catatan_error text,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
+);
+
+
+ALTER TABLE public.ppkp OWNER TO postgres;
+
+--
+-- TOC entry 235 (class 1259 OID 32792)
+-- Name: ppta; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ppta (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    batch_id uuid,
+    tahap character varying(20) NOT NULL,
+    nim character varying(50),
+    nama character varying(255),
+    judul text,
+    judul_inggris text,
+    file_proposal character varying(255),
+    bukti_bimbingan character varying(255),
+    file_laporan_ta character varying(255),
+    file_jurnal character varying(255),
+    bukti_seminar character varying(255),
+    poster_ta character varying(255),
+    bukti_originalitas character varying(255),
+    bukti_upload_jurnal character varying(255),
+    pernyataan_keaslian character varying(255),
+    status_etl character varying(20) DEFAULT 'pending'::character varying,
+    catatan_error text,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
+);
+
+
+ALTER TABLE public.ppta OWNER TO postgres;
+
+--
+-- TOC entry 234 (class 1259 OID 32782)
+-- Name: prodi; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.prodi (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    batch_id uuid,
+    tahun_publikasi character varying(50),
+    nama_dosen character varying(255),
+    status_keanggotaan character varying(100),
+    judul_publikasi text,
+    jenis_publikasi character varying(100),
+    detail_jurnal text,
+    sumber_dana character varying(150),
+    jumlah_dana character varying(100),
+    nama_mahasiswa character varying(255),
+    status_etl character varying(20) DEFAULT 'pending'::character varying,
+    catatan_error text,
+    created_at timestamp without time zone,
+    updated_at timestamp without time zone
+);
+
+
+ALTER TABLE public.prodi OWNER TO postgres;
+
+--
 -- TOC entry 219 (class 1259 OID 24581)
 -- Name: roles; Type: TABLE; Schema: public; Owner: postgres
 --
@@ -337,111 +442,6 @@ CREATE TABLE public.roles (
 
 
 ALTER TABLE public.roles OWNER TO postgres;
-
---
--- TOC entry 223 (class 1259 OID 24664)
--- Name: stg_aak; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.stg_aak (
-    id_stg uuid DEFAULT gen_random_uuid() NOT NULL,
-    id_batch uuid NOT NULL,
-    nim_raw character varying(50),
-    nama_mahasiswa_raw character varying(200),
-    prodi_raw character varying(150),
-    jenis_kegiatan_raw character varying(100),
-    judul_raw text,
-    nidn_pembimbing_raw character varying(50),
-    nama_pembimbing_raw character varying(200),
-    tanggal_pengajuan_raw character varying(50),
-    status_akademik_raw character varying(50),
-    is_valid boolean DEFAULT true,
-    pesan_validasi text,
-    is_loaded boolean DEFAULT false,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-
-ALTER TABLE public.stg_aak OWNER TO postgres;
-
---
--- TOC entry 226 (class 1259 OID 24718)
--- Name: stg_kemahasiswaan; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.stg_kemahasiswaan (
-    id_stg uuid DEFAULT gen_random_uuid() NOT NULL,
-    id_batch uuid NOT NULL,
-    nim_ketua_raw character varying(50),
-    nama_ketua_raw character varying(200),
-    prodi_raw character varying(150),
-    nama_program_raw character varying(100),
-    judul_kegiatan_raw text,
-    dosen_pendamping_raw character varying(200),
-    nidn_pendamping_raw character varying(50),
-    tahun_pendanaan_raw character varying(20),
-    nominal_dana_raw character varying(50),
-    status_lolos_raw character varying(50),
-    is_valid boolean DEFAULT true,
-    pesan_validasi text,
-    is_loaded boolean DEFAULT false,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-
-ALTER TABLE public.stg_kemahasiswaan OWNER TO postgres;
-
---
--- TOC entry 224 (class 1259 OID 24682)
--- Name: stg_perpustakaan; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.stg_perpustakaan (
-    id_stg uuid DEFAULT gen_random_uuid() NOT NULL,
-    id_batch uuid NOT NULL,
-    nim_raw character varying(50),
-    nama_mahasiswa_raw character varying(200),
-    prodi_raw character varying(150),
-    jenis_dokumen_raw character varying(100),
-    judul_raw text,
-    pembimbing_1_raw character varying(200),
-    pembimbing_2_raw character varying(200),
-    tanggal_lulus_raw character varying(50),
-    url_repository_raw text,
-    is_valid boolean DEFAULT true,
-    pesan_validasi text,
-    is_loaded boolean DEFAULT false,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-
-ALTER TABLE public.stg_perpustakaan OWNER TO postgres;
-
---
--- TOC entry 225 (class 1259 OID 24700)
--- Name: stg_prodi; Type: TABLE; Schema: public; Owner: postgres
---
-
-CREATE TABLE public.stg_prodi (
-    id_stg uuid DEFAULT gen_random_uuid() NOT NULL,
-    id_batch uuid NOT NULL,
-    nim_raw character varying(50),
-    nama_mahasiswa_raw character varying(200),
-    nidn_dosen_raw character varying(50),
-    nama_dosen_raw character varying(200),
-    judul_publikasi_raw text,
-    jenis_publikasi_raw character varying(100),
-    nama_jurnal_prosiding_raw character varying(255),
-    tanggal_terbit_raw character varying(50),
-    link_publikasi_raw text,
-    is_valid boolean DEFAULT true,
-    pesan_validasi text,
-    is_loaded boolean DEFAULT false,
-    created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-
-ALTER TABLE public.stg_prodi OWNER TO postgres;
 
 --
 -- TOC entry 220 (class 1259 OID 24596)
@@ -467,7 +467,7 @@ CREATE TABLE public.users (
 ALTER TABLE public.users OWNER TO postgres;
 
 --
--- TOC entry 5237 (class 0 OID 24623)
+-- TOC entry 5225 (class 0 OID 24623)
 -- Dependencies: 221
 -- Data for Name: app_settings; Type: TABLE DATA; Schema: public; Owner: postgres
 --
@@ -476,24 +476,24 @@ INSERT INTO public.app_settings VALUES ('73099d08-111f-4ae3-9cef-6975514fff8d', 
 
 
 --
--- TOC entry 5252 (class 0 OID 24952)
--- Dependencies: 236
+-- TOC entry 5236 (class 0 OID 24952)
+-- Dependencies: 232
 -- Data for Name: data_quality_details; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 
 
 --
--- TOC entry 5251 (class 0 OID 24921)
--- Dependencies: 235
+-- TOC entry 5235 (class 0 OID 24921)
+-- Dependencies: 231
 -- Data for Name: data_quality_tests; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 
 
 --
--- TOC entry 5247 (class 0 OID 24800)
--- Dependencies: 231
+-- TOC entry 5231 (class 0 OID 24800)
+-- Dependencies: 227
 -- Data for Name: dim_dosen; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -503,8 +503,8 @@ INSERT INTO public.dim_dosen VALUES ('01a1e7e7-4a23-720d-97ae-b59397bdac3f', '07
 
 
 --
--- TOC entry 5245 (class 0 OID 24771)
--- Dependencies: 229
+-- TOC entry 5229 (class 0 OID 24771)
+-- Dependencies: 225
 -- Data for Name: dim_jenis_penelitian; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -518,8 +518,8 @@ INSERT INTO public.dim_jenis_penelitian VALUES ('b55be9fc-a1c0-4670-ab44-782fa0b
 
 
 --
--- TOC entry 5248 (class 0 OID 24817)
--- Dependencies: 232
+-- TOC entry 5232 (class 0 OID 24817)
+-- Dependencies: 228
 -- Data for Name: dim_mahasiswa; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -537,8 +537,8 @@ INSERT INTO public.dim_mahasiswa VALUES ('01a1e824-ecab-73a5-b028-b9a64f8396e0',
 
 
 --
--- TOC entry 5246 (class 0 OID 24785)
--- Dependencies: 230
+-- TOC entry 5230 (class 0 OID 24785)
+-- Dependencies: 226
 -- Data for Name: dim_program_studi; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -552,8 +552,8 @@ INSERT INTO public.dim_program_studi VALUES ('d6e54158-a000-4faf-8aba-71e8894d05
 
 
 --
--- TOC entry 5244 (class 0 OID 24755)
--- Dependencies: 228
+-- TOC entry 5228 (class 0 OID 24755)
+-- Dependencies: 224
 -- Data for Name: dim_sumber_data; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
@@ -564,15 +564,15 @@ INSERT INTO public.dim_sumber_data VALUES ('462be6dc-2f89-4151-bf77-395bd0ae1aaa
 
 
 --
--- TOC entry 5243 (class 0 OID 24736)
--- Dependencies: 227
+-- TOC entry 5227 (class 0 OID 24736)
+-- Dependencies: 223
 -- Data for Name: dim_waktu; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 
 
 --
--- TOC entry 5238 (class 0 OID 24641)
+-- TOC entry 5226 (class 0 OID 24641)
 -- Dependencies: 222
 -- Data for Name: etl_batches; Type: TABLE DATA; Schema: public; Owner: postgres
 --
@@ -580,66 +580,71 @@ INSERT INTO public.dim_sumber_data VALUES ('462be6dc-2f89-4151-bf77-395bd0ae1aaa
 
 
 --
--- TOC entry 5250 (class 0 OID 24899)
--- Dependencies: 234
+-- TOC entry 5234 (class 0 OID 24899)
+-- Dependencies: 230
 -- Data for Name: etl_logs; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 
 
 --
--- TOC entry 5249 (class 0 OID 24831)
--- Dependencies: 233
+-- TOC entry 5233 (class 0 OID 24831)
+-- Dependencies: 229
 -- Data for Name: fact_penelitian_mahasiswa; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 
 
 --
--- TOC entry 5235 (class 0 OID 24581)
+-- TOC entry 5237 (class 0 OID 32772)
+-- Dependencies: 233
+-- Data for Name: kemahasiswaan; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+INSERT INTO public.kemahasiswaan VALUES ('01a21b10-214b-72fb-86d9-56b0d87593cf', NULL, 'Lomba Karya Tulis Ilmiah Nasional (LKTIN) Teknologi Tepat Guna', '2025-05-14', 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi', 'Juara 2', 'Akademik', 'Nasional', 'Nabila Putri - 21410100055', 'S1 SI', 'pending', NULL, '2026-11-27 03:32:51', '2026-11-27 03:32:51');
+
+
+--
+-- TOC entry 5240 (class 0 OID 32803)
+-- Dependencies: 236
+-- Data for Name: ppkp; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+INSERT INTO public.ppkp VALUES ('01a21b20-fc15-7040-8f31-29dfdb83c871', NULL, '22420100018', 'Raka Pratama', 'Perancangan Desain UI/UX Aplikasi Layanan Publik Berbasis Mobile', 'Dinas Komunikasi dan Informatika Kota Surabaya', 'Karsam, MA., Ph.D.', 'laporan_kp_22420100018.pdf', 'pending', NULL, '2026-11-27 03:51:16', '2026-11-27 03:51:16');
+
+
+--
+-- TOC entry 5239 (class 0 OID 32792)
+-- Dependencies: 235
+-- Data for Name: ppta; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+INSERT INTO public.ppta VALUES ('01a21b12-a959-731d-8d7f-a321ad7de74c', NULL, 'proposal', '21410100045', 'Budi Santoso', 'Rancang Bangun Data Mart Penelitian Mahasiswa Menggunakan Metode CRISP-DM', NULL, 'proposal_ta_21410100045.pdf', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 'pending', NULL, '2026-11-27 03:35:37', '2026-11-27 03:35:37');
+INSERT INTO public.ppta VALUES ('01a21b13-7922-7306-8d2b-d6bd05a26a2d', NULL, 'laporan', '21410100045', 'BUDI SANTOSO', 'Rancang Bangun Data Mart Penelitian Mahasiswa Menggunakan Metode CRISP-DM', 'Design and Development of Student Research Data Mart Using CRISP-DM Method', NULL, 'Ada', 'laporan_ta_21410100045.pdf', 'artikel_jurnal_21410100045.pdf', 'Ada', 'Ada', 'Ada', 'Ada', 'Ada', 'pending', NULL, '2026-11-27 03:36:30', '2026-11-27 03:36:30');
+
+
+--
+-- TOC entry 5238 (class 0 OID 32782)
+-- Dependencies: 234
+-- Data for Name: prodi; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+INSERT INTO public.prodi VALUES ('01a21b11-9612-72b1-b7a0-a48b95b5c110', NULL, '2025', 'Dr. Anjik Sukmaaji, S.Kom., M.Eng.', 'Anggota Peneliti', 'Implementasi IoT untuk Monitoring Kualitas Air Tambak Udang Berbasis LoRa', 'Jurnal Nasional Terakreditasi', 'Jurnal JSIKA, Vol. 14 No. 2, Hal. 45-53, https://dinamika.ac.id', 'Hibah Internal Undika', '7500000', 'Nabila Putri', 'pending', NULL, '2026-11-27 03:34:27', '2026-11-27 03:34:27');
+
+
+--
+-- TOC entry 5223 (class 0 OID 24581)
 -- Dependencies: 219
 -- Data for Name: roles; Type: TABLE DATA; Schema: public; Owner: postgres
 --
 
 INSERT INTO public.roles VALUES ('81229186-4482-474f-8a0a-5e306e57c36d', 'ADMIN_P3KM', 'Administrator P3KM', 'Akses penuh master dimensi, ETL, dan kualitas data', '2026-11-17 10:01:50.780459', '2026-11-17 10:01:50.780459');
 INSERT INTO public.roles VALUES ('79bc959c-f6d0-480d-8aac-e7b5f7f9b0bf', 'PIMPINAN', 'Pimpinan / Kepala P3KM', 'Akses dashboard analitik dan laporan', '2026-11-17 10:01:50.780459', '2026-11-17 10:01:50.780459');
-INSERT INTO public.roles VALUES ('9c1434bf-5aea-43de-8629-428e2de82255', 'OPERATOR', 'Staf Unit Sumber Data', 'Akses unggah data mentah unit sumber', '2026-11-17 10:01:50.780459', '2026-11-17 10:01:50.780459');
+INSERT INTO public.roles VALUES ('9c1434bf-5aea-43de-8629-428e2de82255', 'OPERATOR', 'Staf Unit Sumber Data', 'Akses unggah data mentah unit sumber.', '2026-11-17 10:01:50.780459', '2026-11-27 01:03:43');
 
 
 --
--- TOC entry 5239 (class 0 OID 24664)
--- Dependencies: 223
--- Data for Name: stg_aak; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-
-
---
--- TOC entry 5242 (class 0 OID 24718)
--- Dependencies: 226
--- Data for Name: stg_kemahasiswaan; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-
-
---
--- TOC entry 5240 (class 0 OID 24682)
--- Dependencies: 224
--- Data for Name: stg_perpustakaan; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-
-
---
--- TOC entry 5241 (class 0 OID 24700)
--- Dependencies: 225
--- Data for Name: stg_prodi; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-
-
---
--- TOC entry 5236 (class 0 OID 24596)
+-- TOC entry 5224 (class 0 OID 24596)
 -- Dependencies: 220
 -- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: postgres
 --
@@ -649,7 +654,7 @@ INSERT INTO public.users VALUES ('16de46dd-e0b3-4979-b01a-b4ed087ca680', '79bc95
 
 
 --
--- TOC entry 5017 (class 2606 OID 24640)
+-- TOC entry 5009 (class 2606 OID 24640)
 -- Name: app_settings app_settings_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -658,7 +663,7 @@ ALTER TABLE ONLY public.app_settings
 
 
 --
--- TOC entry 5070 (class 2606 OID 24965)
+-- TOC entry 5054 (class 2606 OID 24965)
 -- Name: data_quality_details data_quality_details_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -667,7 +672,7 @@ ALTER TABLE ONLY public.data_quality_details
 
 
 --
--- TOC entry 5066 (class 2606 OID 24941)
+-- TOC entry 5050 (class 2606 OID 24941)
 -- Name: data_quality_tests data_quality_tests_kode_pengujian_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -676,7 +681,7 @@ ALTER TABLE ONLY public.data_quality_tests
 
 
 --
--- TOC entry 5068 (class 2606 OID 24939)
+-- TOC entry 5052 (class 2606 OID 24939)
 -- Name: data_quality_tests data_quality_tests_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -685,7 +690,7 @@ ALTER TABLE ONLY public.data_quality_tests
 
 
 --
--- TOC entry 5047 (class 2606 OID 24816)
+-- TOC entry 5031 (class 2606 OID 24816)
 -- Name: dim_dosen dim_dosen_nidn_nik_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -694,7 +699,7 @@ ALTER TABLE ONLY public.dim_dosen
 
 
 --
--- TOC entry 5049 (class 2606 OID 24814)
+-- TOC entry 5033 (class 2606 OID 24814)
 -- Name: dim_dosen dim_dosen_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -703,7 +708,7 @@ ALTER TABLE ONLY public.dim_dosen
 
 
 --
--- TOC entry 5039 (class 2606 OID 24784)
+-- TOC entry 5023 (class 2606 OID 24784)
 -- Name: dim_jenis_penelitian dim_jenis_penelitian_kode_jenis_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -712,7 +717,7 @@ ALTER TABLE ONLY public.dim_jenis_penelitian
 
 
 --
--- TOC entry 5041 (class 2606 OID 24782)
+-- TOC entry 5025 (class 2606 OID 24782)
 -- Name: dim_jenis_penelitian dim_jenis_penelitian_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -721,7 +726,7 @@ ALTER TABLE ONLY public.dim_jenis_penelitian
 
 
 --
--- TOC entry 5051 (class 2606 OID 24830)
+-- TOC entry 5035 (class 2606 OID 24830)
 -- Name: dim_mahasiswa dim_mahasiswa_nim_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -730,7 +735,7 @@ ALTER TABLE ONLY public.dim_mahasiswa
 
 
 --
--- TOC entry 5053 (class 2606 OID 24828)
+-- TOC entry 5037 (class 2606 OID 24828)
 -- Name: dim_mahasiswa dim_mahasiswa_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -739,7 +744,7 @@ ALTER TABLE ONLY public.dim_mahasiswa
 
 
 --
--- TOC entry 5043 (class 2606 OID 24799)
+-- TOC entry 5027 (class 2606 OID 24799)
 -- Name: dim_program_studi dim_program_studi_kode_prodi_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -748,7 +753,7 @@ ALTER TABLE ONLY public.dim_program_studi
 
 
 --
--- TOC entry 5045 (class 2606 OID 24797)
+-- TOC entry 5029 (class 2606 OID 24797)
 -- Name: dim_program_studi dim_program_studi_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -757,7 +762,7 @@ ALTER TABLE ONLY public.dim_program_studi
 
 
 --
--- TOC entry 5035 (class 2606 OID 24770)
+-- TOC entry 5019 (class 2606 OID 24770)
 -- Name: dim_sumber_data dim_sumber_data_kode_sumber_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -766,7 +771,7 @@ ALTER TABLE ONLY public.dim_sumber_data
 
 
 --
--- TOC entry 5037 (class 2606 OID 24768)
+-- TOC entry 5021 (class 2606 OID 24768)
 -- Name: dim_sumber_data dim_sumber_data_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -775,7 +780,7 @@ ALTER TABLE ONLY public.dim_sumber_data
 
 
 --
--- TOC entry 5031 (class 2606 OID 24752)
+-- TOC entry 5015 (class 2606 OID 24752)
 -- Name: dim_waktu dim_waktu_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -784,7 +789,7 @@ ALTER TABLE ONLY public.dim_waktu
 
 
 --
--- TOC entry 5033 (class 2606 OID 24754)
+-- TOC entry 5017 (class 2606 OID 24754)
 -- Name: dim_waktu dim_waktu_tanggal_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -793,7 +798,7 @@ ALTER TABLE ONLY public.dim_waktu
 
 
 --
--- TOC entry 5019 (class 2606 OID 24658)
+-- TOC entry 5011 (class 2606 OID 24658)
 -- Name: etl_batches etl_batches_kode_batch_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -802,7 +807,7 @@ ALTER TABLE ONLY public.etl_batches
 
 
 --
--- TOC entry 5021 (class 2606 OID 24656)
+-- TOC entry 5013 (class 2606 OID 24656)
 -- Name: etl_batches etl_batches_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -811,7 +816,7 @@ ALTER TABLE ONLY public.etl_batches
 
 
 --
--- TOC entry 5064 (class 2606 OID 24915)
+-- TOC entry 5048 (class 2606 OID 24915)
 -- Name: etl_logs etl_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -820,7 +825,7 @@ ALTER TABLE ONLY public.etl_logs
 
 
 --
--- TOC entry 5055 (class 2606 OID 24858)
+-- TOC entry 5039 (class 2606 OID 24858)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_hash_unik_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -829,7 +834,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5057 (class 2606 OID 24856)
+-- TOC entry 5041 (class 2606 OID 24856)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -838,7 +843,43 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5007 (class 2606 OID 24595)
+-- TOC entry 5056 (class 2606 OID 32781)
+-- Name: kemahasiswaan kemahasiswaan_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.kemahasiswaan
+    ADD CONSTRAINT kemahasiswaan_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 5062 (class 2606 OID 32812)
+-- Name: ppkp ppkp_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ppkp
+    ADD CONSTRAINT ppkp_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 5060 (class 2606 OID 32802)
+-- Name: ppta ppta_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ppta
+    ADD CONSTRAINT ppta_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 5058 (class 2606 OID 32791)
+-- Name: prodi prodi_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.prodi
+    ADD CONSTRAINT prodi_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 4999 (class 2606 OID 24595)
 -- Name: roles roles_kode_role_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -847,7 +888,7 @@ ALTER TABLE ONLY public.roles
 
 
 --
--- TOC entry 5009 (class 2606 OID 24593)
+-- TOC entry 5001 (class 2606 OID 24593)
 -- Name: roles roles_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -856,43 +897,7 @@ ALTER TABLE ONLY public.roles
 
 
 --
--- TOC entry 5023 (class 2606 OID 24676)
--- Name: stg_aak stg_aak_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_aak
-    ADD CONSTRAINT stg_aak_pkey PRIMARY KEY (id_stg);
-
-
---
--- TOC entry 5029 (class 2606 OID 24730)
--- Name: stg_kemahasiswaan stg_kemahasiswaan_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_kemahasiswaan
-    ADD CONSTRAINT stg_kemahasiswaan_pkey PRIMARY KEY (id_stg);
-
-
---
--- TOC entry 5025 (class 2606 OID 24694)
--- Name: stg_perpustakaan stg_perpustakaan_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_perpustakaan
-    ADD CONSTRAINT stg_perpustakaan_pkey PRIMARY KEY (id_stg);
-
-
---
--- TOC entry 5027 (class 2606 OID 24712)
--- Name: stg_prodi stg_prodi_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_prodi
-    ADD CONSTRAINT stg_prodi_pkey PRIMARY KEY (id_stg);
-
-
---
--- TOC entry 5011 (class 2606 OID 24615)
+-- TOC entry 5003 (class 2606 OID 24615)
 -- Name: users users_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -901,7 +906,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 5013 (class 2606 OID 24613)
+-- TOC entry 5005 (class 2606 OID 24613)
 -- Name: users users_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -910,7 +915,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 5015 (class 2606 OID 24617)
+-- TOC entry 5007 (class 2606 OID 24617)
 -- Name: users users_username_key; Type: CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -919,7 +924,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 5058 (class 1259 OID 24898)
+-- TOC entry 5042 (class 1259 OID 24898)
 -- Name: idx_fact_dosen; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -927,7 +932,7 @@ CREATE INDEX idx_fact_dosen ON public.fact_penelitian_mahasiswa USING btree (id_
 
 
 --
--- TOC entry 5059 (class 1259 OID 24896)
+-- TOC entry 5043 (class 1259 OID 24896)
 -- Name: idx_fact_jenis; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -935,7 +940,7 @@ CREATE INDEX idx_fact_jenis ON public.fact_penelitian_mahasiswa USING btree (id_
 
 
 --
--- TOC entry 5060 (class 1259 OID 24895)
+-- TOC entry 5044 (class 1259 OID 24895)
 -- Name: idx_fact_prodi; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -943,7 +948,7 @@ CREATE INDEX idx_fact_prodi ON public.fact_penelitian_mahasiswa USING btree (id_
 
 
 --
--- TOC entry 5061 (class 1259 OID 24897)
+-- TOC entry 5045 (class 1259 OID 24897)
 -- Name: idx_fact_sumber; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -951,7 +956,7 @@ CREATE INDEX idx_fact_sumber ON public.fact_penelitian_mahasiswa USING btree (id
 
 
 --
--- TOC entry 5062 (class 1259 OID 24894)
+-- TOC entry 5046 (class 1259 OID 24894)
 -- Name: idx_fact_waktu; Type: INDEX; Schema: public; Owner: postgres
 --
 
@@ -959,7 +964,7 @@ CREATE INDEX idx_fact_waktu ON public.fact_penelitian_mahasiswa USING btree (id_
 
 
 --
--- TOC entry 5087 (class 2606 OID 24966)
+-- TOC entry 5075 (class 2606 OID 24966)
 -- Name: data_quality_details data_quality_details_id_dq_test_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -968,7 +973,7 @@ ALTER TABLE ONLY public.data_quality_details
 
 
 --
--- TOC entry 5085 (class 2606 OID 24947)
+-- TOC entry 5073 (class 2606 OID 24947)
 -- Name: data_quality_tests data_quality_tests_diuji_oleh_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -977,7 +982,7 @@ ALTER TABLE ONLY public.data_quality_tests
 
 
 --
--- TOC entry 5086 (class 2606 OID 24942)
+-- TOC entry 5074 (class 2606 OID 24942)
 -- Name: data_quality_tests data_quality_tests_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -986,7 +991,7 @@ ALTER TABLE ONLY public.data_quality_tests
 
 
 --
--- TOC entry 5072 (class 2606 OID 24659)
+-- TOC entry 5064 (class 2606 OID 24659)
 -- Name: etl_batches etl_batches_uploaded_by_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -995,7 +1000,7 @@ ALTER TABLE ONLY public.etl_batches
 
 
 --
--- TOC entry 5084 (class 2606 OID 24916)
+-- TOC entry 5072 (class 2606 OID 24916)
 -- Name: etl_logs etl_logs_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1004,7 +1009,7 @@ ALTER TABLE ONLY public.etl_logs
 
 
 --
--- TOC entry 5077 (class 2606 OID 24889)
+-- TOC entry 5065 (class 2606 OID 24889)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1013,7 +1018,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5078 (class 2606 OID 24874)
+-- TOC entry 5066 (class 2606 OID 24874)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_dim_dosen_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1022,7 +1027,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5079 (class 2606 OID 24879)
+-- TOC entry 5067 (class 2606 OID 24879)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_dim_jenis_penelitian_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1031,7 +1036,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5080 (class 2606 OID 24864)
+-- TOC entry 5068 (class 2606 OID 24864)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_dim_mahasiswa_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1040,7 +1045,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5081 (class 2606 OID 24869)
+-- TOC entry 5069 (class 2606 OID 24869)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_dim_prodi_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1049,7 +1054,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5082 (class 2606 OID 24884)
+-- TOC entry 5070 (class 2606 OID 24884)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_dim_sumber_data_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1058,7 +1063,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5083 (class 2606 OID 24859)
+-- TOC entry 5071 (class 2606 OID 24859)
 -- Name: fact_penelitian_mahasiswa fact_penelitian_mahasiswa_id_dim_waktu_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1067,43 +1072,7 @@ ALTER TABLE ONLY public.fact_penelitian_mahasiswa
 
 
 --
--- TOC entry 5073 (class 2606 OID 24677)
--- Name: stg_aak stg_aak_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_aak
-    ADD CONSTRAINT stg_aak_id_batch_fkey FOREIGN KEY (id_batch) REFERENCES public.etl_batches(id_batch) ON DELETE CASCADE;
-
-
---
--- TOC entry 5076 (class 2606 OID 24731)
--- Name: stg_kemahasiswaan stg_kemahasiswaan_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_kemahasiswaan
-    ADD CONSTRAINT stg_kemahasiswaan_id_batch_fkey FOREIGN KEY (id_batch) REFERENCES public.etl_batches(id_batch) ON DELETE CASCADE;
-
-
---
--- TOC entry 5074 (class 2606 OID 24695)
--- Name: stg_perpustakaan stg_perpustakaan_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_perpustakaan
-    ADD CONSTRAINT stg_perpustakaan_id_batch_fkey FOREIGN KEY (id_batch) REFERENCES public.etl_batches(id_batch) ON DELETE CASCADE;
-
-
---
--- TOC entry 5075 (class 2606 OID 24713)
--- Name: stg_prodi stg_prodi_id_batch_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
---
-
-ALTER TABLE ONLY public.stg_prodi
-    ADD CONSTRAINT stg_prodi_id_batch_fkey FOREIGN KEY (id_batch) REFERENCES public.etl_batches(id_batch) ON DELETE CASCADE;
-
-
---
--- TOC entry 5071 (class 2606 OID 24618)
+-- TOC entry 5063 (class 2606 OID 24618)
 -- Name: users users_role_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
 --
 
@@ -1112,7 +1081,7 @@ ALTER TABLE ONLY public.users
 
 
 --
--- TOC entry 5260 (class 0 OID 0)
+-- TOC entry 5248 (class 0 OID 0)
 -- Dependencies: 5
 -- Name: SCHEMA public; Type: ACL; Schema: -; Owner: postgres
 --
@@ -1121,11 +1090,11 @@ REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 GRANT ALL ON SCHEMA public TO PUBLIC;
 
 
--- Completed on 2026-11-17 14:07:50
+-- Completed on 2026-11-27 10:55:15
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 7aeN8F4icfmIfo3DxySTbq8hGnRQqbKwgbL7mXhdYgpriHZ9YHGjoJeaty9yasc
+\unrestrict rFzlAFqI99288jZd1nTEdKugRd79QAHJVouQvdjqMQewgcltWAyLS4pCy7hnkcm
 

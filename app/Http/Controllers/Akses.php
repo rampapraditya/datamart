@@ -92,8 +92,8 @@ class Akses extends Controller
         }
 
         $simpan = Role::create([
-            'kode_role' => strtoupper(str_replace(' ', '_', strip_tags($request->input('kode_role', $request->input('nama'))))),
-            'nama_role' => strip_tags($request->input('nama_role', $request->input('nama'))),
+            'kode_role' => strtoupper(str_replace(' ', '_', strip_tags($request->input('kode')))),
+            'nama_role' => strip_tags($request->input('nama')),
             'deskripsi' => strip_tags($request->input('deskripsi', '')),
         ]);
         $status = $simpan ? "Data tersimpan" : "Data gagal tersimpan";
@@ -120,14 +120,14 @@ class Akses extends Controller
             return redirect('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $id = strip_tags($request->input('kode'));
+        $id = strip_tags($request->input('id'));
         $role = Role::find($id);
 
         if ($role) {
             $update = $role->update([
-                'kode_role' => strtoupper(str_replace(' ', '_', strip_tags($request->input('kode_role', $role->kode_role)))),
-                'nama_role' => strip_tags($request->input('nama_role', $request->input('nama'))),
-                'deskripsi' => strip_tags($request->input('deskripsi', $role->deskripsi)),
+                'kode_role' => strtoupper(str_replace(' ', '_', strip_tags($request->input('kode')))),
+                'nama_role' => strip_tags($request->input('nama')),
+                'deskripsi' => strip_tags($request->input('deskripsi', '')),
             ]);
             $status = $update ? "Data tersimpan" : "Data gagal tersimpan";
         } else {

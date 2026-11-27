@@ -71,12 +71,24 @@
                 </div>
                 <div class="modal-body">
                     <form id="form">
-                        <input type="hidden" id="kode" autocomplete="off" readonly>
-                        <div class="row">
-                            <div class="col-12 mb-4 mt-2">
+                        <input type="hidden" id="id" name="id" autocomplete="off" readonly>
+                        <div class="row g-3 mt-1">
+                            <div class="col-12">
                                 <div class="form-floating form-floating-outline">
-                                    <input type="text" id="nama" class="form-control" placeholder="Nama Akses" autocomplete="off" />
+                                    <input type="text" id="kode" name="kode" class="form-control" placeholder="Kode Akses (Contoh: ADM)" autocomplete="off" />
+                                    <label for="kode">Kode Akses</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating form-floating-outline">
+                                    <input type="text" id="nama" name="nama" class="form-control" placeholder="Nama Akses (Contoh: Administrator)" autocomplete="off" />
                                     <label for="nama">Nama Akses</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-floating form-floating-outline">
+                                    <textarea id="deskripsi" name="deskripsi" class="form-control" style="height: 100px" placeholder="Deskripsi hak akses"></textarea>
+                                    <label for="deskripsi">Deskripsi</label>
                                 </div>
                             </div>
                         </div>
@@ -91,6 +103,7 @@
             </div>
         </div>
     </div>
+
 
 </div>
 
@@ -146,10 +159,18 @@
     }
 
     function save() {
+        let id = document.getElementById('id').value;
         let kode = document.getElementById('kode').value;
         let nama = document.getElementById('nama').value;
+        let deskripsi = document.getElementById('deskripsi').value;
 
-        if (nama === '') {
+        if (kode === '') {
+            iziToast.warning({
+                title: 'Info',
+                message: "Kode akses tidak boleh kosong",
+                position: 'topRight'
+            });
+        } else if (nama === '') {
             iziToast.warning({
                 title: 'Info',
                 message: "Nama akses tidak boleh kosong",
@@ -167,8 +188,10 @@
             }
 
             let form_data = new FormData();
+            form_data.append('id', id);
             form_data.append('kode', kode);
             form_data.append('nama', nama);
+            form_data.append('deskripsi', deskripsi);
 
             $.ajax({
                 url: url,
@@ -183,13 +206,12 @@
                 },
                 success: function(response, status, xhr) {
                     let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                    if (csrfToken) $('meta[name="csrf-token"]').attr('content', csrfToken);
 
                     $('#btnSave').html('<i class="icon-base ri ri-save-line icon-18px me-1"></i> Save');
                     $('#btnSave').attr('disabled', false);
 
-                    if (response.status == "Data tersimpan") {
-
+                    if (response.status == "Data tersimpan" || response.status == "Data terupdate") {
                         iziToast.success({
                             title: 'Info',
                             message: response.status,
@@ -198,7 +220,6 @@
 
                         reload();
                         $('#modal').modal('hide');
-
                     } else {
                         iziToast.info({
                             title: 'Info',
@@ -207,9 +228,9 @@
                         });
                     }
                 },
-                error: function(response, status, xhr) {
-                    let csrfToken = xhr.getResponseHeader('X-CSRF-TOKEN');
-                    $('meta[name="csrf-token"]').attr('content', csrfToken);
+                error: function(jqXHR, textStatus, errorThrown) {
+                    let csrfToken = jqXHR.getResponseHeader('X-CSRF-TOKEN');
+                    if (csrfToken) $('meta[name="csrf-token"]').attr('content', csrfToken);
 
                     iziToast.error({
                         title: 'Error',
@@ -302,8 +323,10 @@
             },
             dataType: "JSON",
             success: function(response) {
-                document.getElementById('kode').value = response.idakses;
-                document.getElementById('nama').value = response.namaakses;
+                document.getElementById('id').value = response.id;
+                document.getElementById('kode').value = response.kode_role;
+                document.getElementById('nama').value = response.nama_role;
+                document.getElementById('deskripsi').value = response.deskripsi ?? '';
             },
             error: function(jqXHR, textStatus, errorThrown) {
                 iziToast.error({

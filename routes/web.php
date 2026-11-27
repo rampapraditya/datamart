@@ -25,11 +25,11 @@ use App\Http\Controllers\Laporan;
 // 1. AUTENTIKASI & DASHBOARD UTAMA
 // ============================================================================
 Route::get('/', [Login::class, 'index']);
+Route::get('/home', [Home::class, 'index']);
+
 Route::get('/login', [Login::class, 'index'])->name('login');
 Route::post('/login/proses', [Login::class, 'proses']);
-Route::get('/logout', [Login::class, 'logout']);
-
-Route::get('/home', [Home::class, 'index']);
+Route::get('/login/logout', [Login::class, 'logout']);
 
 // Laporan Penelitian & Akreditasi P3KM
 Route::prefix('laporan')->group(function () {
